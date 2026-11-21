@@ -486,6 +486,7 @@ $RECYCLE.BIN/
 dist/
 
 # Local secrets & uploads
+appsettings.json
 appsettings.Development.json
 wwwroot/uploads/
 
