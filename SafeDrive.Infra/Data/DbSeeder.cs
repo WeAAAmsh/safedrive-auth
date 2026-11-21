@@ -1,0 +1,77 @@
+﻿using Microsoft.EntityFrameworkCore;
+using SafeDrive.Core.Entities;
+using SafeDrive.Core.Enums;
+using System.Data;
+
+namespace SafeDrive.Infra.Data;
+
+public static class DbSeeder
+{
+    public static async Task SeedAsync(AppDbContext db)
+    {
+        //Roles
+        if (!await db.Roles.AnyAsync())
+        {
+            db.Roles.AddRange(
+                new Role { Name = "Admin" },
+                new Role { Name = "SafetyManager" },
+                new Role { Name = "Driver" }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        //ScoreRules
+        if (!await db.ScoreRules.AnyAsync())
+        {
+            db.ScoreRules.AddRange(
+                new ScoreRule { EventType = DrivingEventType.Speeding, PenaltyPoints = 5, IsActive = true },//numbers are seeding example, it can be changed later
+                new ScoreRule { EventType = DrivingEventType.HarshBraking, PenaltyPoints = 4, IsActive = true },
+                new ScoreRule { EventType = DrivingEventType.HarshAcceleration, PenaltyPoints = 3, IsActive = true },
+                new ScoreRule { EventType = DrivingEventType.SharpTurn, PenaltyPoints = 3, IsActive = true },
+                new ScoreRule { EventType = DrivingEventType.PhoneUse, PenaltyPoints = 8, IsActive = true }
+            );
+            await db.SaveChangesAsync();
+        }
+
+        //Login Accounts
+        if (!await db.Users.AnyAsync())
+        {
+            var adminRole = await db.Roles.FirstAsync(r => r.Name == "Admin");
+            var managerRole = await db.Roles.FirstAsync(r => r.Name == "SafetyManager");
+            var driverRole = await db.Roles.FirstAsync(r => r.Name == "Driver");
+
+            db.Users.AddRange(
+                new User
+                {
+                    RoleId = adminRole.Id,
+                    FullName = "System Admin",
+                    Email = "admin@safedrive.com",
+                    PhoneNumber = "0790000001",
+                    MustChangePassword = false,
+                    PasswordHash = BCrypt.Net.BCrypt.HashPassword("Admin@123")
+                },
+                new User
+                {
+                    RoleId = managerRole.Id,
+                    FullName = "Sara Manager",
+                    Email = "manager1@safedrive.com",
+                    PhoneNumber = "0790000002",
+                    MustChangePassword = false,
+                    PasswordHash = BCrypt.Net.BCrypt.HashPassword("Manager@123")
+                },
+                new User
+                {
+                    RoleId = driverRole.Id,
+                    FullName = "Omar Driver",
+                    Email = "driver1@safedrive.com",
+                    PhoneNumber = "0790000003",
+                    LicenceNumber = "LIC-0001",
+                    JoinedAt = DateTime.UtcNow.AddYears(-1),
+                    MustChangePassword = false,
+                    PasswordHash = BCrypt.Net.BCrypt.HashPassword("Driver@123")
+                }
+            );
+            await db.SaveChangesAsync();
+        }
+    }
+}
