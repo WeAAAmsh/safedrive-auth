@@ -20,6 +20,11 @@ namespace SafeDrive.Infra.Service
             if (existingUser is not null)
                 throw new AppExceptions.ConflictException("Email is already registered");
 
+            // check if role exists in DB before saving
+            var roleExists = await userRepository.RoleExistsAsync(userDto.RoleId);
+            if (!roleExists)
+                throw new KeyNotFoundException($"Role with Id {userDto.RoleId} does not exist");
+
             // DTOuser to Entity to save new User in DB
             var user = userDto.ToEntity();
 

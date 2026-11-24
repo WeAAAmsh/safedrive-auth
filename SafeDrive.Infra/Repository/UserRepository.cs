@@ -25,6 +25,11 @@ namespace SafeDrive.Infra.Repository
                 .FirstOrDefaultAsync(u => u.Email == email);
         }
 
+        public async Task<bool> RoleExistsAsync(int roleId)
+        {
+            return await db.Roles.AnyAsync(r => r.Id == roleId);
+        }
+
         //Update Password first time
         public async Task<User?> GetByIdAsync(int id)
         {
