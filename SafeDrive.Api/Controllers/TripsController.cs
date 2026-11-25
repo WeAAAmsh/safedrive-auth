@@ -1,0 +1,32 @@
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using SafeDrive.Core.DTOs;
+using SafeDrive.Core.Service;
+using System.Security.Claims;
+
+namespace SafeDrive.Api.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class TripsController(
+        ITripService tripService) : ControllerBase
+    {
+        [HttpPost("start")]
+        [Authorize(Roles = "Driver")]
+        public async Task<ActionResult<TripResponseDto>> StartTrip(
+            [FromBody] StartTripDto dto)
+        {
+            var userId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(userId, out int driverId) || driverId <= 0)
+                return Unauthorized();
+
+            var createdTrip =
+                await tripService.StartTripAsync(driverId, dto);
+
+            return StatusCode(
+                StatusCodes.Status201Created, createdTrip);
+        }
+    }
+}
