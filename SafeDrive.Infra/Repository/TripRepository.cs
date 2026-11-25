@@ -1,4 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Npgsql;
+using SafeDrive.Core.Exceptions;
+using Microsoft.EntityFrameworkCore;
 using SafeDrive.Core.Entities;
 using SafeDrive.Core.Enums;
 using SafeDrive.Core.Repository;
@@ -24,7 +26,19 @@ namespace SafeDrive.Infra.Repository
         public async Task<Trip> StartTripAsync(Trip trip)
         {
             await db.Trips.AddAsync(trip);
-            await db.SaveChangesAsync();
+
+            try
+            {
+                await db.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex) when (
+                ex.InnerException is PostgresException pgEx &&
+                pgEx.SqlState == PostgresErrorCodes.UniqueViolation &&
+                pgEx.ConstraintName == "IX_Trips_DriverId_InProgress")
+            {
+                throw new AppExceptions.ConflictException(
+                    "Driver already has a trip in progress");
+            }
 
             return await db.Trips
                 .Include(t => t.Driver)
