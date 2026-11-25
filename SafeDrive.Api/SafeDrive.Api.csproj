@@ -1,10 +1,11 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
-	</PropertyGroup>
+	  <UserSecretsId>80d7a25b-21de-4d6e-8df4-2ad42ed524b0</UserSecretsId>
+  </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
@@ -20,6 +21,11 @@
 	<ItemGroup>
 		<ProjectReference Include="..\SafeDrive.Core\SafeDrive.Core.csproj" />
 		<ProjectReference Include="..\SafeDrive.Infra\SafeDrive.Infra.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Folder Include="wwwroot\" />
+	  <Folder Include="wwwroot\uploads\vehicles\" />
 	</ItemGroup>
 
 </Project>
