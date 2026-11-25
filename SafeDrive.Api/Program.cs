@@ -21,7 +21,7 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 //services
 builder.Services.AddScoped<IScoringService, ScoringService>();
 builder.Services.AddScoped<IUserService, UserService>();
-
+builder.Services.AddScoped<ILiveMonitoringService, LiveMonitoringService>();
 
 //database
 builder.Services.AddDbContext<AppDbContext>(options =>
