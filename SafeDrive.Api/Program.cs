@@ -12,6 +12,16 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
+//repositories
+builder.Services.AddScoped<IScoringRepository, ScoringRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+
+
+//services
+builder.Services.AddScoped<IScoringService, ScoringService>();
+builder.Services.AddScoped<IUserService, UserService>();
+
+
 //database
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -19,10 +29,12 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 
+//swagger
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 
+//validators
 builder.Services.AddValidatorsFromAssemblyContaining<CreateUserDtoValidators>();
-builder.Services.AddScoped<IUserRepository, UserRepository>();
-builder.Services.AddScoped<IUserService, UserService>();
 
 
 //GlobalExecption
@@ -32,6 +44,11 @@ builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
 // Run Database Seeder on startup
 using (var scope = app.Services.CreateScope())
