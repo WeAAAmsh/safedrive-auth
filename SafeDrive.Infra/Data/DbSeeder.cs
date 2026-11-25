@@ -10,7 +10,7 @@ public static class DbSeeder
     public static async Task SeedAsync(AppDbContext db)
     {
         //Roles
-        if (!await db.Roles.AnyAsync())
+        if (!await db.Roles.AnyAsync()) 
         {
             db.Roles.AddRange(
                 new Role { Name = "Admin" },
