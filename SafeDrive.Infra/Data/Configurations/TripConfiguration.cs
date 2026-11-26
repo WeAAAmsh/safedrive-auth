@@ -13,7 +13,10 @@ public class TripConfiguration : IEntityTypeConfiguration<Trip>
         builder.Property(t => t.DistanceKm).HasPrecision(10, 2);
         builder.Property(t => t.Score).HasPrecision(5, 2);
         builder.Property(t => t.Status).HasConversion<string>().HasMaxLength(20);
-
+        builder.HasIndex(t => t.DriverId, "IX_Trips_DriverId");
+        builder.HasIndex(t => t.DriverId, "IX_Trips_DriverId_InProgress")
+       .IsUnique()
+       .HasFilter("\"Status\" = 'InProgress'");
         builder.HasOne(t => t.Driver)
                .WithMany(u => u.Trips)
                .HasForeignKey(t => t.DriverId)

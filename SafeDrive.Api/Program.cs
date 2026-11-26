@@ -15,12 +15,12 @@ var builder = WebApplication.CreateBuilder(args);
 //repositories
 builder.Services.AddScoped<IScoringRepository, ScoringRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
-
+builder.Services.AddScoped<ITripRepository, TripRepository>();
 
 //services
 builder.Services.AddScoped<IScoringService, ScoringService>();
 builder.Services.AddScoped<IUserService, UserService>();
-
+builder.Services.AddScoped<ITripService, TripService>();
 
 //database
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -35,7 +35,6 @@ builder.Services.AddSwaggerGen();
 
 //validators
 builder.Services.AddValidatorsFromAssemblyContaining<CreateUserDtoValidators>();
-
 
 //GlobalExecption
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();

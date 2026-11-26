@@ -296,9 +296,13 @@ namespace SafeDrive.Infra.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DriverId");
-
                     b.HasIndex("VehicleId");
+
+                    b.HasIndex(new[] { "DriverId" }, "IX_Trips_DriverId");
+
+                    b.HasIndex(new[] { "DriverId" }, "IX_Trips_DriverId_InProgress")
+                        .IsUnique()
+                        .HasFilter("\"Status\" = 'InProgress'");
 
                     b.ToTable("Trips");
                 });
