@@ -69,7 +69,7 @@ namespace SafeDrive.Api.Controllers
             var updated = await vehicleService.UpdateVehicleAsync(id, dto);
 
             // Clean up the replaced local file if PhotoUrl changed
-            if (!string.Equals(existing.PhotoUrl, dto.PhotoUrl, StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(existing.PhotoUrl, updated.PhotoUrl, StringComparison.OrdinalIgnoreCase))
             {
                 imageService.DeleteImage(existing.PhotoUrl);
             }
