@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SafeDrive.Core.Entities;
 using SafeDrive.Core.Enums;
-using System.Data;
 
 namespace SafeDrive.Infra.Data;
 

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using SafeDrive.Core.Enums;
 
 namespace SafeDrive.Core.Entities;

@@ -13,10 +13,11 @@ namespace SafeDrive.Api.Middleware
             var (status, title) = exception switch
             {
                 ValidationException => (StatusCodes.Status400BadRequest, "Validation failed"),
+                AppExceptions.BadRequestException => (StatusCodes.Status400BadRequest, "Bad request"),   //409 => 400 in fail current pass
                 UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
                 KeyNotFoundException => (StatusCodes.Status404NotFound, "Not found"),
                 AppExceptions.ConflictException => (StatusCodes.Status409Conflict, "Conflict"),
-                _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred")
+                _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred"),
             };
 
             if (status == StatusCodes.Status500InternalServerError)
@@ -29,6 +30,7 @@ namespace SafeDrive.Api.Middleware
                 Status = status,
                 Title = title,
                 Detail = exception is AppExceptions.ConflictException
+                    or AppExceptions.BadRequestException  //409 => 400 in fail current pass
                     or KeyNotFoundException
                     or UnauthorizedAccessException
                     ? exception.Message

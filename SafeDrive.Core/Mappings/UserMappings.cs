@@ -18,7 +18,6 @@ namespace SafeDrive.Core.Mappings
                 FullName = dto.FullName,
                 Email = dto.Email,
                 PhoneNumber = dto.PhoneNumber,
-                PasswordHash = dto.Password,
                 RoleId= dto.RoleId,
                 LicenceNumber= dto.LicenceNumber,
             };

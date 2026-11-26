@@ -40,8 +40,8 @@ namespace SafeDrive.Infra.Repository
 
         public async Task UpdateAsync(User user)
         {
-            db.Users.Update(user);
             await db.SaveChangesAsync();
+
         }
     }
 }
