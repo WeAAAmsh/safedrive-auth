@@ -125,18 +125,23 @@ public static class DbSeeder
         // Sample Trip (for testing GET /api/vehicles/{id}/trips & delete-with-trips protection)
         if (!await db.Trips.AnyAsync())
         {
-            var driver = await db.Users.FirstAsync(u => u.Email == "driver1@safedrive.com");
-            var firstVehicle = await db.Vehicles.FirstAsync(v => v.PlateNumber == "JO-1001");
+            var driver = await db.Users.FirstOrDefaultAsync(u => u.Email == "driver1@safedrive.com")
+                         ?? await db.Users.FirstOrDefaultAsync();
+            var firstVehicle = await db.Vehicles.FirstOrDefaultAsync(v => v.PlateNumber == "JO-1001")
+                               ?? await db.Vehicles.FirstOrDefaultAsync();
 
-            db.Trips.Add(new Trip
+            if (driver is not null && firstVehicle is not null)
             {
-                DriverId = driver.Id,
-                VehicleId = firstVehicle.Id,
-                StartedAt = DateTime.UtcNow.AddHours(-3),
-                EndedAt = DateTime.UtcNow.AddHours(-1),
-                DistanceKm = 48.5m
-            });
-            await db.SaveChangesAsync();
+                db.Trips.Add(new Trip
+                {
+                    DriverId = driver.Id,
+                    VehicleId = firstVehicle.Id,
+                    StartedAt = DateTime.UtcNow.AddHours(-2),
+                    EndedAt = DateTime.UtcNow.AddHours(-1),
+                    DistanceKm = 48.5m
+                });
+                await db.SaveChangesAsync();
+            }
         }
     }
 }
