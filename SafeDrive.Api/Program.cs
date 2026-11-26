@@ -15,6 +15,16 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
+//repositories
+builder.Services.AddScoped<IScoringRepository, ScoringRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+
+
+//services
+builder.Services.AddScoped<IScoringService, ScoringService>();
+builder.Services.AddScoped<IUserService, UserService>();
+
+
 //database
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -57,6 +67,11 @@ builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
 // Run Database Seeder on startup
 using (var scope = app.Services.CreateScope())

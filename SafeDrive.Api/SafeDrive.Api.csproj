@@ -4,8 +4,8 @@
 		<TargetFramework>net10.0</TargetFramework>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
-	  <UserSecretsId>80d7a25b-21de-4d6e-8df4-2ad42ed524b0</UserSecretsId>
-  </PropertyGroup>
+		<UserSecretsId>a05ba7a3-ca5d-4ba1-9fe4-39ec19036871</UserSecretsId>
+	</PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
