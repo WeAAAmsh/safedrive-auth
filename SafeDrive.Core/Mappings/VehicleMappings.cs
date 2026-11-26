@@ -19,7 +19,7 @@ namespace SafeDrive.Core.Mappings
                 vehicle.PhotoUrl);
         }
 
-        public static VehicleTripResponseDto ToDto(this Trip trip)
+        public static VehicleTripResponseDto ToVehicleTripDto(this Trip trip)
         {
             return new VehicleTripResponseDto(
                 trip.Id,

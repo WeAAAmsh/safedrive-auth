@@ -52,7 +52,7 @@ namespace SafeDrive.Infra.Service
             // Return most recent trips first for vehicle history display
             return vehicle.Trips
                 .OrderByDescending(t => t.StartedAt)
-                .Select(t => t.ToDto())
+                .Select(t => t.ToVehicleTripDto())
                 .ToList();
         }
 
