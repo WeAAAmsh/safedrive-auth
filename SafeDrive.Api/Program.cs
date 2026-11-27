@@ -8,11 +8,13 @@ using SafeDrive.Api.Middleware;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Security;
 using SafeDrive.Core.Service;
+using SafeDrive.Core.Storage;
 using SafeDrive.Core.Validators;
 using SafeDrive.Infra.Data;
 using SafeDrive.Infra.Repository;
 using SafeDrive.Infra.Security;
 using SafeDrive.Infra.Service;
+using SafeDrive.Infra.Storage;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,6 +31,9 @@ builder.Services.AddScoped<ITripService, TripService>();
 // Security
 builder.Services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
 builder.Services.AddSingleton<ITokenService, JwtTokenService>();
+
+//img
+builder.Services.AddScoped<IImageService, LocalImageService>();
 
 // Database
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -109,9 +114,9 @@ app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
 
+app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-
 app.Run();
