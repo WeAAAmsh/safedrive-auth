@@ -1,12 +1,15 @@
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi;
 using SafeDrive.Api.Middleware;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Service;
+using SafeDrive.Core.Storage;
 using SafeDrive.Core.Validators;
 using SafeDrive.Infra.Data;
 using SafeDrive.Infra.Repository;
 using SafeDrive.Infra.Service;
+using SafeDrive.Infra.Storage;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,12 +32,33 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 
-//swagger
+// Swagger + JWT Authorize button 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Enter your JWT token."
+    });
 
-//validators
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+    });
+});
+
+// Validators & Application Services
 builder.Services.AddValidatorsFromAssemblyContaining<CreateUserDtoValidators>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IVehicleRepository, VehicleRepository>();
+builder.Services.AddScoped<IVehicleService, VehicleService>();
+builder.Services.AddScoped<IImageService, LocalImageService>();
 
 //GlobalExecption
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -60,7 +84,18 @@ using (var scope = app.Services.CreateScope())
 //GlobalExecption
 app.UseExceptionHandler();
 
+if (app.Environment.IsDevelopment()) 
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "SafeDrive API v1");
+        options.RoutePrefix = string.Empty; // Serves Swagger UI at https://localhost:7143/
+    });
+}
+
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 
