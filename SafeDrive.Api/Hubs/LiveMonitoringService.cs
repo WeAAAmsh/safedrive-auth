@@ -8,6 +8,8 @@ public class LiveMonitoringService(IHubContext<MonitoringHub> hubContext) : ILiv
 {
     public async Task BroadcastEventAsync(LiveEventDto liveEvent)
     {
-        await hubContext.Clients.All.SendAsync("ReceiveEvent", liveEvent);
+        await hubContext.Clients
+            .Group(MonitoringHub.SafetyManagersGroupName)
+            .SendAsync("ReceiveEvent", liveEvent);
     }
 }

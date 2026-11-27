@@ -3,5 +3,12 @@ namespace SafeDrive.Api.Hubs
 {
     public class MonitoringHub : Hub
     {
+        public const string SafetyManagersGroupName = "safety-managers";
+        // حط اسم مجموعة ثابت حتى ما يصير فيه أي غلط لما بدنا نتعامل معه من الناحية الإملائية
+        public override async Task OnConnectedAsync()
+        {
+            await Groups.AddToGroupAsync(Context.ConnectionId, SafetyManagersGroupName);
+            await base.OnConnectedAsync();
+        }
     }
 }
