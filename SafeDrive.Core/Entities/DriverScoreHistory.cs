@@ -1,3 +1,5 @@
+using System;
+
 namespace SafeDrive.Core.Entities;
 
 public class DriverScoreHistory
