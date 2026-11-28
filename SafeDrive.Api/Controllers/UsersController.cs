@@ -13,6 +13,7 @@ namespace SafeDrive.Api.Controllers
 
         [Route("createAccount")]
         [HttpPost]
+        [Authorize]
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult<UserResponseDto>> CreateAccount([FromBody] CreateUserDto userDto)
         {
