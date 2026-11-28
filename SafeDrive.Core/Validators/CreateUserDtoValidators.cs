@@ -9,7 +9,7 @@ namespace SafeDrive.Core.Validators
         {
             RuleFor(x => x.FullName)
                    .NotEmpty().WithMessage("Full name is required")
-                   .MaximumLength(100).WithMessage("Full name must be at less than or equal 100 characters.");
+                   .MaximumLength(150).WithMessage("Full name must be at less than or equal 150 characters.");
 
             RuleFor(x => x.Email)
                     .NotEmpty().WithMessage("Email is required")
@@ -18,7 +18,7 @@ namespace SafeDrive.Core.Validators
 
             RuleFor(x => x.PhoneNumber)
                     .NotEmpty().WithMessage("Phone number is required")
-                    .MaximumLength(20);
+                    .MaximumLength(30);
 
             RuleFor(x => x.Password)
                     .NotEmpty().WithMessage("Password is required")
@@ -28,7 +28,7 @@ namespace SafeDrive.Core.Validators
                     .GreaterThan(0).WithMessage("A valid role is required");
 
             RuleFor(x => x.LicenceNumber)
-                    .MaximumLength(50) //in user config we assign charLen=50 
+                    .MaximumLength(50) 
                     .When(x => !string.IsNullOrWhiteSpace(x.LicenceNumber));
         }
        

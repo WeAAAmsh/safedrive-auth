@@ -12,6 +12,8 @@ namespace SafeDrive.Api.Controllers
         ITripService tripService) : ControllerBase
     {
         [HttpPost("start")]
+        // [Authorize(Roles = "Driver")]
+        [Authorize]
         [Authorize(Roles = "Driver")]
         public async Task<ActionResult<TripResponseDto>> StartTrip(
             [FromBody] StartTripDto dto)

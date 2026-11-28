@@ -5,7 +5,7 @@ namespace SafeDrive.Core.Service
     public interface IUserService
     {
         Task<UserResponseDto> CreateAccount(CreateUserDto userDto);
-        Task ChangePasswordAsync(int userId, ChangePasswordDto dto);
-
+        Task<LoginResponseDto> LoginAsync(LoginDto dto);
+        Task<LoginResponseDto> ChangePasswordAsync(int userId, ChangePasswordDto dto);
     }
 }
