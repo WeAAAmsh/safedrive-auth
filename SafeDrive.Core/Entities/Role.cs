@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace SafeDrive.Core.Entities;
 
 public class Role
