@@ -1,6 +1,7 @@
-
 using System.Text;
 using FluentValidation;
+using Hangfire;
+using Hangfire.PostgreSql;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
@@ -13,12 +14,18 @@ using SafeDrive.Core.Service;
 using SafeDrive.Core.Storage;
 using SafeDrive.Core.Validators;
 using SafeDrive.Infra.Data;
+using SafeDrive.Infra.Jobs;
 using SafeDrive.Infra.Repository;
 using SafeDrive.Infra.Security;
 using SafeDrive.Infra.Service;
 using SafeDrive.Infra.Storage;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Database
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Repositories
 builder.Services.AddScoped<IScoringRepository, ScoringRepository>();
@@ -27,8 +34,10 @@ builder.Services.AddScoped<ITripRepository, TripRepository>();
 builder.Services.AddScoped<IVehicleRepository, VehicleRepository>();
 builder.Services.AddScoped<IDrivingEventRepository, DrivingEventRepository>();
 
-// Services
+// Services & Validators
+builder.Services.AddValidatorsFromAssemblyContaining<CreateUserDtoValidators>();
 builder.Services.AddScoped<IScoringService, ScoringService>();
+builder.Services.AddScoped<IHighRiskNotifier, HighRiskNotifier>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ITripService, TripService>();
 builder.Services.AddScoped<IVehicleService, VehicleService>();
@@ -38,12 +47,23 @@ builder.Services.AddScoped<IImageService, LocalImageService>();
 builder.Services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
 builder.Services.AddSingleton<ITokenService, JwtTokenService>();
 builder.Services.AddScoped<IDrivingEventService, DrivingEventService>();
-// Database
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(
-        builder.Configuration.GetConnectionString("DefaultConnection")));
 
+
+// Hangfire
+builder.Services.AddHangfire(config => config
+    .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+    .UseSimpleAssemblyNameTypeSerializer()
+    .UseRecommendedSerializerSettings()
+    .UsePostgreSqlStorage(options =>
+        options.UseNpgsqlConnection(builder.Configuration.GetConnectionString("DefaultConnection"))));
+
+builder.Services.AddHangfireServer();
+builder.Services.AddScoped<NightlyScoringJob>();
+
+// Controllers & Exception Handling
 builder.Services.AddControllers();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 // Swagger + JWT Authorize button
 builder.Services.AddEndpointsApiExplorer();
@@ -65,14 +85,7 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-// Validators
-builder.Services.AddValidatorsFromAssemblyContaining<CreateUserDtoValidators>();
-
-// Global Exception Handler
-builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
-builder.Services.AddProblemDetails();
-
-// JWT
+// JWT Authentication
 var jwt = builder.Configuration.GetSection("jwt").Get<JwtSettings>()
     ?? throw new InvalidOperationException("JWT configuration section is missing");
 
@@ -100,7 +113,7 @@ builder.Services
         };
     });
 
-// Authorization
+// Authorization Policies
 builder.Services.AddAuthorization(options =>
 {
     options.DefaultPolicy = new AuthorizationPolicyBuilder()
@@ -114,6 +127,15 @@ builder.Services.AddAuthorization(options =>
 
 var app = builder.Build();
 
+// Run Database Seeder on startup
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await DbSeeder.SeedAsync(db);
+}
+
+app.UseExceptionHandler();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -124,20 +146,24 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-// Run Database Seeder on startup
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await DbSeeder.SeedAsync(db);
-}
-
-// Global Exception Handler
-app.UseExceptionHandler();
-
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseHangfireDashboard("/hangfire");
+}
+
+RecurringJob.AddOrUpdate<NightlyScoringJob>(
+    "nightly-driver-scoring",
+    job => job.ExecuteAsync(),
+    "0 2 * * *",
+    new RecurringJobOptions
+    {
+        TimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman")
+    });
 
 app.MapControllers();
 
