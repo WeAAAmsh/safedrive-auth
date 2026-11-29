@@ -32,6 +32,7 @@ builder.Services.AddScoped<IScoringRepository, ScoringRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ITripRepository, TripRepository>();
 builder.Services.AddScoped<IVehicleRepository, VehicleRepository>();
+builder.Services.AddScoped<IDrivingEventRepository, DrivingEventRepository>();
 
 // Services & Validators
 builder.Services.AddValidatorsFromAssemblyContaining<CreateUserDtoValidators>();
@@ -45,6 +46,8 @@ builder.Services.AddScoped<IImageService, LocalImageService>();
 // Security
 builder.Services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
 builder.Services.AddSingleton<ITokenService, JwtTokenService>();
+builder.Services.AddScoped<IDrivingEventService, DrivingEventService>();
+
 
 // Hangfire
 builder.Services.AddHangfire(config => config
