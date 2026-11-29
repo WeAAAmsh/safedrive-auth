@@ -7,10 +7,11 @@ using SafeDrive.Core.Mappings;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Security;
 using SafeDrive.Core.Service;
+using SafeDrive.Core.Storage;
 
 namespace SafeDrive.Infra.Service
 {
-    public class UserService(IUserRepository userRepository, IPasswordHasher passwordHasher, ITokenService tokenService, IValidator<CreateUserDto> validator, IValidator<ChangePasswordDto> changePasswordValidator, IValidator<LoginDto> loginValidator) :IUserService
+    public class UserService(IUserRepository userRepository, IPasswordHasher passwordHasher, ITokenService tokenService, IValidator<CreateUserDto> validator, IValidator<ChangePasswordDto> changePasswordValidator, IValidator<LoginDto> loginValidator, IImageService imageService, IValidator<UpdateUserProfileDto> updateProfileValidator) :IUserService
     {
         public async Task<UserResponseDto> CreateAccount(CreateUserDto userDto)
         {
@@ -94,5 +95,55 @@ namespace SafeDrive.Infra.Service
                 user.MustChangePassword
             );
         }
+
+
+
+        public async Task<UserResponseDto> GetMyProfileAsync(int userId)
+        {
+            var user = await userRepository.GetByIdAsync(userId)
+                ?? throw new KeyNotFoundException("User not found");
+
+            return user.ToDto();
+        }
+
+
+        public async Task<UserResponseDto> UpdateMyProfileAsync(int userId, UpdateUserProfileDto dto)
+        {
+            await updateProfileValidator.ValidateAndThrowAsync(dto);
+
+            var user = await userRepository.GetByIdAsync(userId)
+                ?? throw new KeyNotFoundException("User not found");
+
+            user.FullName = dto.FullName.Trim();
+            user.PhoneNumber = dto.PhoneNumber.Trim();
+
+            await userRepository.UpdateAsync(user);
+
+            return user.ToDto();
+        }
+
+
+        public async Task<UserResponseDto> UploadProfilePhotoAsync(int userId, Stream content,string fileName,long length)
+        {
+            // 1. Get current user
+            var user = await userRepository.GetByIdAsync(userId)
+                ?? throw new KeyNotFoundException("User not found");
+
+            var oldPhotoUrl = user.PhotoUrl;
+
+            // 2. Save image and get its URL
+            var photoUrl = await imageService.SaveProfilePhotoAsync(content,fileName,length);
+
+            // 3. Update user's photo URL
+            user.PhotoUrl = photoUrl;
+
+            // 4. Save changes in database
+            await userRepository.UpdateAsync(user);
+
+            imageService.DeleteProfilePhoto(oldPhotoUrl);
+            // 5. Return updated user data
+            return user.ToDto();
+        }
+
     }
 }

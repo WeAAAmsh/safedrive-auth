@@ -14,6 +14,7 @@ namespace SafeDrive.Api.Middleware
             {
                 ValidationException => (StatusCodes.Status400BadRequest, "Validation failed"),
                 AppExceptions.BadRequestException => (StatusCodes.Status400BadRequest, "Bad request"),   //409 => 400 in fail current pass
+                InvalidFileException => (StatusCodes.Status400BadRequest, "Invalid file"),
                 UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
                 KeyNotFoundException => (StatusCodes.Status404NotFound, "Not found"),
                 AppExceptions.ConflictException => (StatusCodes.Status409Conflict, "Conflict"),
@@ -30,7 +31,8 @@ namespace SafeDrive.Api.Middleware
                 Status = status,
                 Title = title,
                 Detail = exception is AppExceptions.ConflictException
-                    or AppExceptions.BadRequestException  //409 => 400 in fail current pass
+                    or AppExceptions.BadRequestException
+                    or InvalidFileException
                     or KeyNotFoundException
                     or UnauthorizedAccessException
                     ? exception.Message
