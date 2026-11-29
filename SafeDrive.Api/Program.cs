@@ -25,6 +25,7 @@ builder.Services.AddScoped<IScoringRepository, ScoringRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ITripRepository, TripRepository>();
 builder.Services.AddScoped<IVehicleRepository, VehicleRepository>();
+builder.Services.AddScoped<IDrivingEventRepository, DrivingEventRepository>();
 
 // Services
 builder.Services.AddScoped<IScoringService, ScoringService>();
@@ -36,7 +37,7 @@ builder.Services.AddScoped<IImageService, LocalImageService>();
 // Security
 builder.Services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
 builder.Services.AddSingleton<ITokenService, JwtTokenService>();
-
+builder.Services.AddScoped<IDrivingEventService, DrivingEventService>();
 // Database
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(
