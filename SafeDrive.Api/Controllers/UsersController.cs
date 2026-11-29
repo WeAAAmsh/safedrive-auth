@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SafeDrive.Core.DTOs;
 using SafeDrive.Core.Service;
 
@@ -11,7 +13,8 @@ namespace SafeDrive.Api.Controllers
 
         [Route("createAccount")]
         [HttpPost]
-        //[Authorize] to create JWT
+        [Authorize]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<UserResponseDto>> CreateAccount([FromBody] CreateUserDto userDto)
         {
             var createdUser = await userService.CreateAccount(userDto);
@@ -19,17 +22,72 @@ namespace SafeDrive.Api.Controllers
         }
 
 
-        [Route("change-password")]
+        [Route("ChangePassword")]
         [HttpPost]
-        //[Authorize] to create JWT
+        [Authorize(Policy = "AnyAuthenticated")]
         public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDto dto)
         {
-            // userId is temp... wait original from JWT in FR-01
+            var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdClaim, out var userId))
+                return Unauthorized();
 
-            const int userId = 7; //temp ...to test before  JWT
+            var result = await userService.ChangePasswordAsync(userId, dto);
+            return Ok(result);
+        }
 
-            await userService.ChangePasswordAsync(userId, dto);
-            return Ok("Password updated successfully.");
+
+        [HttpPost("login")]
+        public async Task<ActionResult<LoginResponseDto>> Login([FromBody] LoginDto dto)
+        {
+            var result = await userService.LoginAsync(dto);
+            return Ok(result);
+        }
+
+
+        [Route("updateYourProfile")]
+        [HttpPut]
+        [Authorize]
+        public async Task<ActionResult<UserResponseDto>> UpdateProfile([FromBody] UpdateUserProfileDto dto)
+        {
+            var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdClaim, out var userId))
+                return Unauthorized();
+            var result = await userService.UpdateMyProfileAsync(userId, dto);
+            return Ok(result);
+        }
+
+
+
+        [HttpGet("myProfile")]
+        [Authorize]
+        public async Task<ActionResult<UserResponseDto>> GetMyProfile()
+        {
+            var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(userIdClaim, out var userId))
+                return Unauthorized();
+
+            var result = await userService.GetMyProfileAsync(userId);
+
+            return Ok(result);
+        }
+
+
+
+        [HttpPost("uploadProfilePhoto")]
+        [Authorize]
+        public async Task<ActionResult<UserResponseDto>> UploadProfilePhoto(IFormFile file)
+        {
+            var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(userIdClaim, out var userId))
+                return Unauthorized();
+
+            await using var stream = file.OpenReadStream();
+
+            var result = await userService.UploadProfilePhotoAsync(userId,stream,file.FileName,file.Length);
+
+            return Ok(result);
         }
     }
 }

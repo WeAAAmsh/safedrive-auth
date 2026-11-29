@@ -7,7 +7,7 @@ namespace SafeDrive.Core.Mappings
     {
         public static UserResponseDto ToDto(this User user)
         {
-            return new UserResponseDto(user.FullName, user.Email, user.PhoneNumber, user.PhotoUrl, user.Role?.Name??string.Empty, user.JoinedAt, user.CurrentScore, user.RiskLevel);
+            return new UserResponseDto(user.FullName, user.Email, user.PhoneNumber, user.PhotoUrl, user.Role?.Name??string.Empty, user.JoinedAt, user.CurrentScore, user.RiskLevel, user.LicenceNumber);
 
         }
 
@@ -18,7 +18,6 @@ namespace SafeDrive.Core.Mappings
                 FullName = dto.FullName,
                 Email = dto.Email,
                 PhoneNumber = dto.PhoneNumber,
-                PasswordHash = dto.Password,
                 RoleId= dto.RoleId,
                 LicenceNumber= dto.LicenceNumber,
             };
