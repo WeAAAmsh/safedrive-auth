@@ -9,6 +9,8 @@ public static class DbSeeder
 {
     public static async Task SeedAsync(AppDbContext db)
     {
+        await db.Database.MigrateAsync();
+
         //Roles
         if (!await db.Roles.AnyAsync()) 
         {
@@ -127,7 +129,7 @@ public static class DbSeeder
         {
             var driver = await db.Users.FirstOrDefaultAsync(u => u.Email == "driver1@safedrive.com")
                          ?? await db.Users.FirstOrDefaultAsync();
-            var firstVehicle = await db.Vehicles.FirstOrDefaultAsync(v => v.PlateNumber == "JO-1001")
+            var firstVehicle = await db.Vehicles.FirstOrDefaultAsync(v => v.PlateNumber == "10-1001")
                                ?? await db.Vehicles.FirstOrDefaultAsync();
 
             if (driver is not null && firstVehicle is not null)
@@ -138,10 +140,38 @@ public static class DbSeeder
                     VehicleId = firstVehicle.Id,
                     StartedAt = DateTime.UtcNow.AddHours(-2),
                     EndedAt = DateTime.UtcNow.AddHours(-1),
-                    DistanceKm = 48.5m
+                    DistanceKm = 48.5m,
+                    Status = TripStatus.Completed,
+                    Score = 88.0m
+
                 });
                 await db.SaveChangesAsync();
             }
         }
+        // Sample DriverScoreHistory (7 days for testing Dashboard charts)
+        if (!await db.DriverScoreHistories.AnyAsync())
+        {
+            var driver = await db.Users.FirstOrDefaultAsync(u => u.Email == "driver1@safedrive.com");
+            if (driver is not null)
+            {
+                var today = DateTime.SpecifyKind(DateTime.UtcNow.Date, DateTimeKind.Utc);
+                decimal[] sampleScores = [82m, 85m, 84m, 88m, 90m, 87m, 88m];
+
+                for (int i = 0; i < sampleScores.Length; i++)
+                {
+                    db.DriverScoreHistories.Add(new DriverScoreHistory
+                    {
+                        DriverId = driver.Id,
+                        Date = today.AddDays(-(6 - i)),
+                        Score = sampleScores[i]
+                    });
+                }
+
+                driver.CurrentScore = 88.0m;
+                driver.RiskLevel = RiskLevel.Low;
+                await db.SaveChangesAsync();
+            }
+        }
+
     }
 }
