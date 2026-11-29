@@ -43,5 +43,51 @@ namespace SafeDrive.Api.Controllers
             return Ok(result);
         }
 
+
+        [Route("updateYourProfile")]
+        [HttpPut]
+        [Authorize]
+        public async Task<ActionResult<UserResponseDto>> UpdateProfile([FromBody] UpdateUserProfileDto dto)
+        {
+            var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdClaim, out var userId))
+                return Unauthorized();
+            var result = await userService.UpdateMyProfileAsync(userId, dto);
+            return Ok(result);
+        }
+
+
+
+        [HttpGet("myProfile")]
+        [Authorize]
+        public async Task<ActionResult<UserResponseDto>> GetMyProfile()
+        {
+            var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(userIdClaim, out var userId))
+                return Unauthorized();
+
+            var result = await userService.GetMyProfileAsync(userId);
+
+            return Ok(result);
+        }
+
+
+
+        [HttpPost("uploadProfilePhoto")]
+        [Authorize]
+        public async Task<ActionResult<UserResponseDto>> UploadProfilePhoto(IFormFile file)
+        {
+            var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(userIdClaim, out var userId))
+                return Unauthorized();
+
+            await using var stream = file.OpenReadStream();
+
+            var result = await userService.UploadProfilePhotoAsync(userId,stream,file.FileName,file.Length);
+
+            return Ok(result);
+        }
     }
 }

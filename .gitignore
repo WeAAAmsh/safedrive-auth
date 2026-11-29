@@ -490,3 +490,6 @@ appsettings.json
 appsettings.Development.json
 wwwroot/uploads/
 
+# Uploaded profile photos (keep the folder, ignore the images)
+SafeDrive.Api/wwwroot/images/profiles/*
+!SafeDrive.Api/wwwroot/images/profiles/.gitkeep
