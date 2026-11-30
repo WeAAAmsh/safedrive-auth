@@ -12,7 +12,7 @@ namespace SafeDrive.Api.Controllers
     // only Admins can create, update, or delete vehicles.
     [ApiController]
     [Route("api/[controller]")]
-    // [Authorize]
+    [Authorize]
     public class VehiclesController(IVehicleService vehicleService, IImageService imageService) : ControllerBase
     {
         [HttpGet]
@@ -45,7 +45,7 @@ namespace SafeDrive.Api.Controllers
         }
 
         [HttpPost("upload-image")]
-        //[Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult> UploadImage(IFormFile file)
         {
             await using var stream = file.OpenReadStream();
@@ -54,7 +54,7 @@ namespace SafeDrive.Api.Controllers
         }
 
         [HttpPost]
-        //[Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<VehicleResponseDto>> Create(CreateVehicleDto dto)
         {
             var created = await vehicleService.CreateVehicleAsync(dto);
@@ -62,7 +62,7 @@ namespace SafeDrive.Api.Controllers
         }
 
         [HttpPut("{id:int}")]
-        //[Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<VehicleResponseDto>> Update(int id, UpdateVehicleDto dto)
         {
             var existing = await vehicleService.GetVehicleByIdAsync(id);
@@ -78,7 +78,7 @@ namespace SafeDrive.Api.Controllers
         }
 
         [HttpDelete("{id:int}")]
-        //[Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
             var existing = await vehicleService.GetVehicleByIdAsync(id);
