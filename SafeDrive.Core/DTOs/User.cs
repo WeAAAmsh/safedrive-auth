@@ -7,5 +7,5 @@ namespace SafeDrive.Core.DTOs
     public record AdminUpdateUserDto(string FullName, string Email, string PhoneNumber, int RoleId, string? LicenceNumber, bool IsActive);
     public record UpdateUserProfileDto(string FullName, string PhoneNumber);
     public record UserResponseDto(string FullName, string Email, string PhoneNumber, string? PhotoUrl, string RoleName, DateTime? JoinedAt, decimal? CurrentScore, RiskLevel RiskLevel, string? LicenceNumber);
-    public record UserListResponseDto(int Id, string FullName, string Email, string PhoneNumber, string RoleName, bool IsActive, DateTime? JoinedAt, decimal? CurrentScore, RiskLevel RiskLevel);
+    public record UserListResponseDto(int Id, string FullName, string Email, string PhoneNumber, string RoleName, bool IsActive, DateTime? JoinedAt, decimal? CurrentScore, RiskLevel RiskLevel, string? LicenceNumber);
 }

@@ -1,4 +1,5 @@
 ﻿using SafeDrive.Core.DTOs;
+using SafeDrive.Core.Entities;
 
 namespace SafeDrive.Core.Service
 {
@@ -10,6 +11,10 @@ namespace SafeDrive.Core.Service
         Task<UserResponseDto> GetMyProfileAsync(int userId);
         Task<UserResponseDto> UpdateMyProfileAsync(int userId, UpdateUserProfileDto dto);
         Task<UserResponseDto> UploadProfilePhotoAsync(int userId,Stream content,string fileName,long length);
+        Task<List<UserListResponseDto>> GetAllUsers(string? search);
+        Task<UserListResponseDto> DeactivateUserAsync(int userId, int currentAdminId);
+        Task<UserListResponseDto> ChangeUserRoleAsync(int userId, int newRoleId, int currentAdminId);
+
     }
 
 }

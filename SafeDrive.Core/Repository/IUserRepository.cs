@@ -13,6 +13,8 @@ namespace SafeDrive.Core.Repository
         //Update password after first login
         Task<User?> GetByIdAsync(int id);
         Task UpdateAsync(User user);
+        Task<List<User>> GetAllUsers(string? search);
+        Task<string?> GetRoleNameAsync(int roleId);
 
     }
 }
