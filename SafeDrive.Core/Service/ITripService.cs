@@ -6,5 +6,9 @@ namespace SafeDrive.Core.Service
     {
         Task<TripResponseDto> StartTripAsync(
             int driverId, StartTripDto dto);
+        Task<TripResponseDto> EndTripAsync(
+    int driverId,
+    int tripId,
+    EndTripDto dto);
     }
 }

@@ -9,8 +9,10 @@ using SafeDrive.Core.Service;
 namespace SafeDrive.Infra.Service
 {
     public class TripService(
-        ITripRepository tripRepository,
-        IValidator<StartTripDto> validator) : ITripService
+       ITripRepository tripRepository,
+       IValidator<StartTripDto> validator,
+       IValidator<EndTripDto> endTripValidator,
+       IScoringService scoringService) : ITripService
     {
         public async Task<TripResponseDto> StartTripAsync(
             int driverId, StartTripDto dto)
@@ -41,6 +43,52 @@ namespace SafeDrive.Infra.Service
                 await tripRepository.StartTripAsync(trip);
 
             return createdTrip.ToDto();
+        }
+        public async Task<TripResponseDto> EndTripAsync(
+int driverId,
+int tripId,
+EndTripDto dto)
+        {
+            await endTripValidator.ValidateAndThrowAsync(dto);
+
+            if (tripId <= 0)
+                throw new AppExceptions.BadRequestException(
+                    "Invalid trip Id");
+
+            return await tripRepository.ExecuteInTransactionAsync(
+                async () =>
+                {
+                    var trip = await tripRepository
+                        .GetDriverTripAsync(tripId, driverId);
+
+                    if (trip is null)
+                        throw new KeyNotFoundException(
+                            "Trip not found");
+
+                    if (trip.Status != TripStatus.InProgress)
+                        throw new AppExceptions.ConflictException(
+                            "Trip is not in progress");
+
+                    var completed = await tripRepository.CompleteTripAsync(
+                        tripId,
+                        driverId,
+                        dto.DistanceKm,
+                        DateTime.UtcNow);
+
+                    if (!completed)
+                        throw new AppExceptions.ConflictException(
+                            "Trip is not in progress");
+
+                    await scoringService
+                        .RecalculateTripAndDriverAsync(tripId);
+
+                    var completedTrip = await tripRepository
+                        .GetDriverTripAsync(tripId, driverId)
+                        ?? throw new KeyNotFoundException(
+                            "Trip not found");
+
+                    return completedTrip.ToDto();
+                });
         }
     }
 }
