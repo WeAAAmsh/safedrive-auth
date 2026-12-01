@@ -30,5 +30,27 @@ namespace SafeDrive.Api.Controllers
             return StatusCode(
                 StatusCodes.Status201Created, createdTrip);
         }
+
+        [HttpPost("{tripId:int}/end")]
+        [Authorize]
+        [Authorize(Roles = "Driver")]
+        public async Task<ActionResult<TripResponseDto>> EndTrip(
+    int tripId,
+    [FromBody] EndTripDto dto)
+        {
+            var userId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(userId, out int driverId)
+                || driverId <= 0)
+                return Unauthorized();
+
+            var completedTrip = await tripService.EndTripAsync(
+                driverId,
+                tripId,
+                dto);
+
+            return Ok(completedTrip);
+        }
     }
 }

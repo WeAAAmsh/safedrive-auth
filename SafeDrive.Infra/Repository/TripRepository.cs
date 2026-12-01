@@ -45,5 +45,48 @@ namespace SafeDrive.Infra.Repository
                 .Include(t => t.Vehicle)
                 .FirstAsync(t => t.Id == trip.Id);
         }
+        public async Task<Trip?> GetDriverTripAsync(
+int tripId, int driverId)
+        {
+            return await db.Trips
+                .AsNoTracking()
+                .Include(t => t.Driver)
+                .Include(t => t.Vehicle)
+                .FirstOrDefaultAsync(t =>
+                    t.Id == tripId &&
+                    t.DriverId == driverId);
+        }
+
+        public async Task<bool> CompleteTripAsync(
+            int tripId,
+            int driverId,
+            decimal distanceKm,
+            DateTime endedAt)
+        {
+            var affectedRows = await db.Trips
+                .Where(t =>
+                    t.Id == tripId &&
+                    t.DriverId == driverId &&
+                    t.Status == TripStatus.InProgress)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(t => t.DistanceKm, (decimal?)distanceKm)
+                    .SetProperty(t => t.EndedAt, (DateTime?)endedAt)
+                    .SetProperty(t => t.Status, TripStatus.Completed));
+
+            return affectedRows == 1;
+        }
+
+        public async Task<T> ExecuteInTransactionAsync<T>(
+            Func<Task<T>> operation)
+        {
+            await using var transaction =
+                await db.Database.BeginTransactionAsync();
+
+            var result = await operation();
+
+            await transaction.CommitAsync();
+
+            return result;
+        }
     }
 }
