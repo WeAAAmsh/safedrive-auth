@@ -102,11 +102,14 @@ namespace SafeDrive.Api.Controllers
 
         [Route("UserDeactivate/{id:int}")]
         [HttpPatch]
+        [Authorize]
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult<UserListResponseDto>> Deactivate(int id)
         {
             var adminIdText = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var adminId = Convert.ToInt32(adminIdText);
+
+            if (!int.TryParse(adminIdText, out var adminId))
+                return Unauthorized();
 
             var result = await userService.DeactivateUserAsync(id, adminId);
             return Ok(result);
@@ -115,11 +118,14 @@ namespace SafeDrive.Api.Controllers
 
         [Route("UserChangeRole/{id:int}/{roleId:int}")]
         [HttpPatch]
+        [Authorize]
         [Authorize(Roles = "Admin")]
         public async Task<ActionResult<UserListResponseDto>> ChangeRole(int id, int roleId)
         {
             var adminIdText = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var adminId = Convert.ToInt32(adminIdText);
+
+            if (!int.TryParse(adminIdText, out var adminId))
+                return Unauthorized();
 
             var result = await userService.ChangeUserRoleAsync(id, roleId, adminId);
 
