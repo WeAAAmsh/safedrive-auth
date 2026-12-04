@@ -9,9 +9,10 @@ using SafeDrive.Core.Service;
 namespace SafeDrive.Infra.Service
 {
     public class DrivingEventService(
-        IDrivingEventRepository drivingEventRepository,
-        IValidator<CreateDrivingEventDto> validator)
-        : IDrivingEventService
+    IDrivingEventRepository drivingEventRepository,
+    IValidator<CreateDrivingEventDto> validator,
+    ILiveMonitoringService liveMonitoringService)  
+    : IDrivingEventService
     {
         public async Task<DrivingEventResponseDto> CreateAsync(
             int driverId, CreateDrivingEventDto dto)
@@ -43,6 +44,10 @@ namespace SafeDrive.Infra.Service
 
             var createdEvent = await drivingEventRepository
                 .CreateAsync(drivingEvent);
+
+            createdEvent.Trip = trip;
+            await liveMonitoringService.BroadcastEventAsync(
+                createdEvent.ToLiveEventDto());
 
             return createdEvent.ToDto();
         }
