@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using SafeDrive.Core.DTOs;
 using SafeDrive.Core.Service;
 using System.Security.Claims;
-
+using SafeDrive.Core.DTOs.Common;
 namespace SafeDrive.Api.Controllers
 {
     [Route("api/[controller]")]
@@ -51,6 +51,53 @@ namespace SafeDrive.Api.Controllers
                 dto);
 
             return Ok(completedTrip);
+
+        }
+        [HttpGet]
+        [Authorize]
+        [Authorize(Roles = "Admin,SafetyManager,Driver")]
+        public async Task<ActionResult<
+    PagedResponseDto<TripResponseDto>>> GetAll(
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 10,
+        [FromQuery] int? driverId = null,
+        [FromQuery] int? vehicleId = null,
+        [FromQuery] DateOnly? fromDate = null,
+        [FromQuery] DateOnly? toDate = null,
+        [FromQuery] decimal? minScore = null,
+        [FromQuery] decimal? maxScore = null,
+        [FromQuery] string? sortBy = null,
+        [FromQuery] bool sortDescending = true)
+        {
+            var userId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(userId, out int currentUserId)
+                || currentUserId <= 0)
+                return Unauthorized();
+
+            if (User.IsInRole("Driver"))
+            {
+                if (driverId.HasValue &&
+                    driverId.Value != currentUserId)
+                    return Forbid();
+
+                driverId = currentUserId;
+            }
+
+            var result = await tripService.GetTripsAsync(
+                pageNumber,
+                pageSize,
+                driverId,
+                vehicleId,
+                fromDate,
+                toDate,
+                minScore,
+                maxScore,
+                sortBy,
+                sortDescending);
+
+            return Ok(result);
         }
     }
 }
