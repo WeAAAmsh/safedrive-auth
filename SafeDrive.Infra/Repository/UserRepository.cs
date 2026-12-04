@@ -40,8 +40,41 @@ namespace SafeDrive.Infra.Repository
 
         public async Task UpdateAsync(User user)
         {
-            db.Users.Update(user);
             await db.SaveChangesAsync();
+
         }
+
+
+        public async Task<List<User>> GetAllUsers(string? search)
+        {
+            //GetAll
+            if (string.IsNullOrWhiteSpace(search))
+            {
+                return await db.Users
+                    .AsNoTracking()
+                    .Include(u => u.Role)
+                    .OrderBy(u => u.Id)
+                    .ToListAsync();
+            }
+
+            //GetByName
+            return await db.Users
+                .AsNoTracking()
+                .Include(u => u.Role)
+                .Where(u => u.FullName.ToLower().Contains(search.ToLower()))
+                .OrderBy(u => u.Id)
+                .ToListAsync();
+        }
+
+        public async Task<string?> GetRoleNameAsync(int roleId)
+        {
+            return await db.Roles
+                .Where(r => r.Id == roleId)
+                .Select(r => r.Name)
+                .FirstOrDefaultAsync();
+        }
+
     }
+
 }
+

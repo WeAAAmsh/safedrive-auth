@@ -1,56 +1,138 @@
+using System.Text;
 using FluentValidation;
+using Hangfire;
+using Hangfire.PostgreSql;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
+using SafeDrive.Api.Hubs;
 using SafeDrive.Api.Middleware;
 using SafeDrive.Core.Repository;
+using SafeDrive.Core.Security;
 using SafeDrive.Core.Service;
+using SafeDrive.Core.Storage;
 using SafeDrive.Core.Validators;
 using SafeDrive.Infra.Data;
-using SafeDrive.Api.Hubs;
+using SafeDrive.Infra.Jobs;
 using SafeDrive.Infra.Repository;
+using SafeDrive.Infra.Security;
 using SafeDrive.Infra.Service;
+using SafeDrive.Infra.Storage;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Database
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
 
-//repositories
+// Repositories
 builder.Services.AddScoped<IScoringRepository, ScoringRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<ITripRepository, TripRepository>();
+builder.Services.AddScoped<IVehicleRepository, VehicleRepository>();
+builder.Services.AddScoped<IScoreRuleRepository, ScoreRuleRepository>();
+builder.Services.AddScoped<IDrivingEventRepository, DrivingEventRepository>();
 
-
-//services
+// Services & Validators
+builder.Services.AddValidatorsFromAssemblyContaining<CreateUserDtoValidators>();
 builder.Services.AddScoped<IScoringService, ScoringService>();
+builder.Services.AddScoped<IHighRiskNotifier, HighRiskNotifier>();
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<ITripService, TripService>();
+builder.Services.AddScoped<IVehicleService, VehicleService>();
+builder.Services.AddScoped<IImageService, LocalImageService>();
+builder.Services.AddScoped<IScoreRuleService, ScoreRuleService>();
+
+// Live monitoring (FR-19): the service lives in Api, next to the Hub
 builder.Services.AddScoped<ILiveMonitoringService, LiveMonitoringService>();
 
-//database
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+// Security
+builder.Services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
+builder.Services.AddSingleton<ITokenService, JwtTokenService>();
+builder.Services.AddScoped<IDrivingEventService, DrivingEventService>();
 
+
+// Hangfire
+builder.Services.AddHangfire(config => config
+    .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+    .UseSimpleAssemblyNameTypeSerializer()
+    .UseRecommendedSerializerSettings()
+    .UsePostgreSqlStorage(options =>
+        options.UseNpgsqlConnection(builder.Configuration.GetConnectionString("DefaultConnection"))));
+
+builder.Services.AddHangfireServer();
+builder.Services.AddScoped<NightlyScoringJob>();
+
+// Controllers & Exception Handling
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddSignalR();
-
-//swagger
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-
-//validators
-builder.Services.AddValidatorsFromAssemblyContaining<CreateUserDtoValidators>();
-
-
-//GlobalExecption
+builder.Services.AddSignalR(); // FR-19
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
+// Swagger + JWT Authorize button
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Enter your JWT token."
+    });
+
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+    });
+});
+
+// JWT Authentication
+var jwt = builder.Configuration.GetSection("jwt").Get<JwtSettings>()
+    ?? throw new InvalidOperationException("JWT configuration section is missing");
+
+if (string.IsNullOrWhiteSpace(jwt.Key))
+    throw new InvalidOperationException("Jwt:Key is missing in configuration");
+
+builder.Services.Configure<JwtSettings>(
+    builder.Configuration.GetSection("jwt"));
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = jwt.Issuer,
+            ValidAudience = jwt.Audience,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(jwt.Key)),
+            ClockSkew = TimeSpan.FromMinutes(1)
+        };
+    });
+
+// Authorization Policies
+builder.Services.AddAuthorization(options =>
+{
+    options.DefaultPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .RequireClaim("MustChangePassword", "False")
+        .Build();
+
+    options.AddPolicy("AnyAuthenticated",
+        policy => policy.RequireAuthenticatedUser());
+});
 
 var app = builder.Build();
-
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
 
 // Run Database Seeder on startup
 using (var scope = app.Services.CreateScope())
@@ -60,15 +142,37 @@ using (var scope = app.Services.CreateScope())
 
 }
 
-
-//GlobalExecption
 app.UseExceptionHandler();
 
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "SafeDrive API v1");
+        options.RoutePrefix = string.Empty;
+    });
+}
+
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapControllers();
-app.MapHub<MonitoringHub>("/hubs/monitoring");
-app.Run();
+if (app.Environment.IsDevelopment())
+{
+    app.UseHangfireDashboard("/hangfire");
+}
 
+RecurringJob.AddOrUpdate<NightlyScoringJob>(
+    "nightly-driver-scoring",
+    job => job.ExecuteAsync(),
+    "0 2 * * *",
+    new RecurringJobOptions
+    {
+        TimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman")
+    });
+
+app.MapControllers();
+app.MapHub<MonitoringHub>("/hubs/monitoring"); // FR-19
+app.Run();
