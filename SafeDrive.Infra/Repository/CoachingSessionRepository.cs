@@ -38,6 +38,7 @@ namespace SafeDrive.Infra.Repository
             return (await GetByIdWithDetailsAsync(session.Id))!;
         }
 
+        // Tracked intentionally so RescheduleAsync (and FR-23 completion) can mutate and save the entity directly.
         public async Task<CoachingSession?> GetByIdWithDetailsAsync(int id)
         {
             return await context.CoachingSessions

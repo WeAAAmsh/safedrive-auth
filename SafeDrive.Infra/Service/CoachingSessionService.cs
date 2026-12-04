@@ -33,7 +33,9 @@ namespace SafeDrive.Infra.Service
             if (!driver.IsActive)
                 throw new AppExceptions.BadRequestException(
                     "Cannot schedule a coaching session for a deactivated driver.");
-
+            
+            // Deduplicate IDs so repeated values in the request don't trigger a false count mismatch,
+            // and verify every event exists and belongs to the target driver.
             var distinctEventIds = dto.EventIds.Distinct().ToList();
             var driverEvents = await coachingSessionRepository.GetDriverEventsByIdsAsync(dto.DriverId, distinctEventIds);
 
@@ -98,7 +100,7 @@ namespace SafeDrive.Infra.Service
             pageNumber = pageNumber < 1 ? 1 : pageNumber;
             pageSize = pageSize is < 1 or > 100 ? 10 : pageSize;
             // Drivers can only ever query their own sessions; Managers/Admins can filter by any driverId
-            int? driverFilter = requesterRole == "Driver" ? requesterId : null;
+            int? driverFilter = requesterRole == "Driver" ? requesterId : driverId;
             var (sessions, totalCount) = await coachingSessionRepository
                 .GetPagedWithDetailsAsync(pageNumber, pageSize, driverFilter, status);
 
