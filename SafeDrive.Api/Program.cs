@@ -118,7 +118,24 @@ builder.Services
                 Encoding.UTF8.GetBytes(jwt.Key)),
             ClockSkew = TimeSpan.FromMinutes(1)
         };
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var accessToken = context.Request.Query["access_token"];
+                var path = context.HttpContext.Request.Path;
+
+                // Only for the hub: take the token from the query string
+                if (!string.IsNullOrEmpty(accessToken) &&
+                    path.StartsWithSegments("/hubs/monitoring"))
+                {
+                    context.Token = accessToken;
+                }
+                return Task.CompletedTask;
+            }
+        };
     });
+
 
 // Authorization Policies
 builder.Services.AddAuthorization(options =>
@@ -131,6 +148,7 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("AnyAuthenticated",
         policy => policy.RequireAuthenticatedUser());
 });
+
 
 var app = builder.Build();
 
