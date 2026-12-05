@@ -54,7 +54,6 @@ builder.Services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
 builder.Services.AddSingleton<ITokenService, JwtTokenService>();
 builder.Services.AddScoped<IDrivingEventService, DrivingEventService>();
 
-
 // Hangfire
 builder.Services.AddHangfire(config => config
     .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
@@ -157,10 +156,10 @@ app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 
-if (app.Environment.IsDevelopment())
+app.UseHangfireDashboard("/hangfire", new DashboardOptions
 {
-    app.UseHangfireDashboard("/hangfire");
-}
+    Authorization = [new HangfireAdminAuthorizationFilter()]
+});
 
 RecurringJob.AddOrUpdate<NightlyScoringJob>(
     "nightly-driver-scoring",

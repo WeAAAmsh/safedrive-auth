@@ -6,13 +6,15 @@ using SafeDrive.Core.Mappings;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Service;
 using SafeDrive.Core.DTOs.Common;
+
 namespace SafeDrive.Infra.Service
 {
     public class TripService(
        ITripRepository tripRepository,
        IValidator<StartTripDto> validator,
        IValidator<EndTripDto> endTripValidator,
-       IScoringService scoringService) : ITripService
+       IScoringService scoringService,
+       IHighRiskNotifier highRiskNotifier) : ITripService
     {
         public async Task<TripResponseDto> StartTripAsync(
             int driverId, StartTripDto dto)
@@ -44,10 +46,11 @@ namespace SafeDrive.Infra.Service
 
             return createdTrip.ToDto();
         }
+
         public async Task<TripResponseDto> EndTripAsync(
-int driverId,
-int tripId,
-EndTripDto dto)
+            int driverId,
+            int tripId,
+            EndTripDto dto)
         {
             await endTripValidator.ValidateAndThrowAsync(dto);
 
@@ -79,8 +82,13 @@ EndTripDto dto)
                         throw new AppExceptions.ConflictException(
                             "Trip is not in progress");
 
-                    await scoringService
+                    var scoreResult = await scoringService
                         .RecalculateTripAndDriverAsync(tripId);
+
+                    if (scoreResult.BecameHigh)
+                    {
+                        await highRiskNotifier.NotifyHighRiskDriversAsync([driverId]);
+                    }
 
                     var completedTrip = await tripRepository
                         .GetDriverTripAsync(tripId, driverId)
@@ -90,18 +98,18 @@ EndTripDto dto)
                     return completedTrip.ToDto();
                 });
         }
-        public async Task<PagedResponseDto<TripResponseDto>>
-    GetTripsAsync(
-        int pageNumber,
-        int pageSize,
-        int? driverId,
-        int? vehicleId,
-        DateOnly? fromDate,
-        DateOnly? toDate,
-        decimal? minScore,
-        decimal? maxScore,
-        string? sortBy,
-        bool sortDescending)
+
+        public async Task<PagedResponseDto<TripResponseDto>> GetTripsAsync(
+            int pageNumber,
+            int pageSize,
+            int? driverId,
+            int? vehicleId,
+            DateOnly? fromDate,
+            DateOnly? toDate,
+            decimal? minScore,
+            decimal? maxScore,
+            string? sortBy,
+            bool sortDescending)
         {
             if (driverId is <= 0 || vehicleId is <= 0)
                 throw new AppExceptions.BadRequestException(
