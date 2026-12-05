@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using SafeDrive.Api.Hubs;
 using SafeDrive.Api.Middleware;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Security;
@@ -47,6 +48,9 @@ builder.Services.AddScoped<IImageService, LocalImageService>();
 builder.Services.AddScoped<IScoreRuleService, ScoreRuleService>();
 builder.Services.AddScoped<ICoachingSessionService, CoachingSessionService>();
 
+// Live monitoring (FR-19): the service lives in Api, next to the Hub
+builder.Services.AddScoped<ILiveMonitoringService, LiveMonitoringService>();
+
 // Security
 builder.Services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
 builder.Services.AddSingleton<ITokenService, JwtTokenService>();
@@ -66,6 +70,7 @@ builder.Services.AddScoped<NightlyScoringJob>();
 
 // Controllers & Exception Handling
 builder.Services.AddControllers();
+builder.Services.AddSignalR(); // FR-19
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
@@ -115,7 +120,24 @@ builder.Services
                 Encoding.UTF8.GetBytes(jwt.Key)),
             ClockSkew = TimeSpan.FromMinutes(1)
         };
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var accessToken = context.Request.Query["access_token"];
+                var path = context.HttpContext.Request.Path;
+
+                // Only for the hub: take the token from the query string
+                if (!string.IsNullOrEmpty(accessToken) &&
+                    path.StartsWithSegments("/hubs/monitoring"))
+                {
+                    context.Token = accessToken;
+                }
+                return Task.CompletedTask;
+            }
+        };
     });
+
 
 // Authorization Policies
 builder.Services.AddAuthorization(options =>
@@ -129,6 +151,7 @@ builder.Services.AddAuthorization(options =>
         policy => policy.RequireAuthenticatedUser());
 });
 
+
 var app = builder.Build();
 
 // Run Database Seeder on startup
@@ -136,6 +159,7 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await DbSeeder.SeedAsync(db);
+
 }
 
 app.UseExceptionHandler();
@@ -170,5 +194,5 @@ RecurringJob.AddOrUpdate<NightlyScoringJob>(
     });
 
 app.MapControllers();
-
+app.MapHub<MonitoringHub>("/hubs/monitoring"); // FR-19
 app.Run();
