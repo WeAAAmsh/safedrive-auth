@@ -1,4 +1,3 @@
-using System.Text;
 using FluentValidation;
 using Hangfire;
 using Hangfire.PostgreSql;
@@ -15,11 +14,14 @@ using SafeDrive.Core.Service;
 using SafeDrive.Core.Storage;
 using SafeDrive.Core.Validators;
 using SafeDrive.Infra.Data;
+using SafeDrive.Infra.Email;
 using SafeDrive.Infra.Jobs;
 using SafeDrive.Infra.Repository;
 using SafeDrive.Infra.Security;
 using SafeDrive.Infra.Service;
 using SafeDrive.Infra.Storage;
+using System.Text;
+using SafeDrive.Infra.Email;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -47,6 +49,9 @@ builder.Services.AddScoped<IVehicleService, VehicleService>();
 builder.Services.AddScoped<IImageService, LocalImageService>();
 builder.Services.AddScoped<IScoreRuleService, ScoreRuleService>();
 builder.Services.AddScoped<ICoachingSessionService, CoachingSessionService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 
 // Live monitoring (FR-19): the service lives in Api, next to the Hub
 builder.Services.AddScoped<ILiveMonitoringService, LiveMonitoringService>();
@@ -103,6 +108,10 @@ if (string.IsNullOrWhiteSpace(jwt.Key))
 
 builder.Services.Configure<JwtSettings>(
     builder.Configuration.GetSection("jwt"));
+
+builder.Services.Configure<SmtpSettings>(
+    builder.Configuration.GetSection("Smtp"));
+
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

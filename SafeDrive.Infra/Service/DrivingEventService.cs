@@ -11,7 +11,8 @@ namespace SafeDrive.Infra.Service
     public class DrivingEventService(
     IDrivingEventRepository drivingEventRepository,
     IValidator<CreateDrivingEventDto> validator,
-    ILiveMonitoringService liveMonitoringService)  
+    ILiveMonitoringService liveMonitoringService,
+    INotificationService notificationService)  
     : IDrivingEventService
     {
         public async Task<DrivingEventResponseDto> CreateAsync(
@@ -48,6 +49,15 @@ namespace SafeDrive.Infra.Service
             createdEvent.Trip = trip;
             await liveMonitoringService.BroadcastEventAsync(
                 createdEvent.ToLiveEventDto());
+
+            if (createdEvent.Severity == EventSeverity.High)
+            {
+                await notificationService.NotifyRoleAsync(
+                    "SafetyManager",
+                    "High-severity driving event",
+                    $"{trip.Driver?.FullName ?? "A driver"} had a {createdEvent.Type} event (High severity).",
+                    $"/trips/{createdEvent.TripId}");
+            }
 
             return createdEvent.ToDto();
         }
