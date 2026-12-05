@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using SafeDrive.Core.DTOs;
+using SafeDrive.Core.Entities;
 using SafeDrive.Core.Exceptions;
 using SafeDrive.Core.Mappings;
 using SafeDrive.Core.Repository;
@@ -125,25 +126,81 @@ namespace SafeDrive.Infra.Service
 
         public async Task<UserResponseDto> UploadProfilePhotoAsync(int userId, Stream content,string fileName,long length)
         {
-            // 1. Get current user
+            //Get current user
             var user = await userRepository.GetByIdAsync(userId)
                 ?? throw new KeyNotFoundException("User not found");
 
             var oldPhotoUrl = user.PhotoUrl;
 
-            // 2. Save image and get its URL
+            //Save image and get its URL
             var photoUrl = await imageService.SaveProfilePhotoAsync(content,fileName,length);
 
-            // 3. Update user's photo URL
+            //Update user's photo URL
             user.PhotoUrl = photoUrl;
 
-            // 4. Save changes in database
+            //Save changes in database
             await userRepository.UpdateAsync(user);
 
             imageService.DeleteProfilePhoto(oldPhotoUrl);
-            // 5. Return updated user data
+            //Return updated user data
             return user.ToDto();
         }
+
+        public async Task<List<UserListResponseDto>> GetAllUsers(string? search)
+        {
+            var users = await userRepository.GetAllUsers(search);
+            var data =users.Select(x => x.ToDtoList()).ToList();
+
+            return data;
+        }
+
+
+        public async Task<UserListResponseDto> DeactivateUserAsync(int userId, int currentAdminId)
+        {
+            var user = await userRepository.GetByIdAsync(userId)
+                ?? throw new KeyNotFoundException("User not found");
+
+            if (userId == currentAdminId)
+                throw new AppExceptions.BadRequestException("Ooops ... You can't deactivate your account");
+
+            if (!user.IsActive)
+                throw new AppExceptions.BadRequestException("User is already deactivated");
+
+            user.IsActive = false;
+
+            await userRepository.UpdateAsync(user);
+
+            return user.ToDtoList();
+        }
+
+
+
+        public async Task<UserListResponseDto> ChangeUserRoleAsync(int userId, int newRoleId, int currentAdminId)
+        {
+            var user = await userRepository.GetByIdAsync(userId)
+                ?? throw new KeyNotFoundException("User not found");
+
+            if (userId == currentAdminId)
+                throw new AppExceptions.BadRequestException("You can't change your own role");
+
+            var roleName = await userRepository.GetRoleNameAsync(newRoleId)
+                ?? throw new KeyNotFoundException("Role not found");
+
+            if (user.RoleId == newRoleId)
+                throw new AppExceptions.BadRequestException("User already has this role");
+
+            user.RoleId = newRoleId;
+            await userRepository.UpdateAsync(user);
+
+            user.Role = new Role
+            {
+                Id = newRoleId,
+                Name = roleName
+            };
+
+            return user.ToDtoList();
+        }
+    
 
     }
 }

@@ -57,8 +57,8 @@ namespace SafeDrive.Api.Controllers
         }
 
 
-
-        [HttpGet("myProfile")]
+        [Route("myProfile")]
+        [HttpGet]
         [Authorize]
         public async Task<ActionResult<UserResponseDto>> GetMyProfile()
         {
@@ -73,8 +73,8 @@ namespace SafeDrive.Api.Controllers
         }
 
 
-
-        [HttpPost("uploadProfilePhoto")]
+        [Route("uploadProfilePhoto")]
+        [HttpPost]
         [Authorize]
         public async Task<ActionResult<UserResponseDto>> UploadProfilePhoto(IFormFile file)
         {
@@ -89,5 +89,48 @@ namespace SafeDrive.Api.Controllers
 
             return Ok(result);
         }
+
+        [Route("listsOfUsers")]
+        [HttpGet]
+        [Authorize]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<List<UserListResponseDto>>> ListsOfUsers(string? search)
+        {
+            var UsersList= await userService.GetAllUsers(search);
+            return Ok(UsersList);
+        }
+
+        [Route("UserDeactivate/{id:int}")]
+        [HttpPatch]
+        [Authorize]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<UserListResponseDto>> Deactivate(int id)
+        {
+            var adminIdText = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(adminIdText, out var adminId))
+                return Unauthorized();
+
+            var result = await userService.DeactivateUserAsync(id, adminId);
+            return Ok(result);
+        }
+
+
+        [Route("UserChangeRole/{id:int}/{roleId:int}")]
+        [HttpPatch]
+        [Authorize]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<UserListResponseDto>> ChangeRole(int id, int roleId)
+        {
+            var adminIdText = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(adminIdText, out var adminId))
+                return Unauthorized();
+
+            var result = await userService.ChangeUserRoleAsync(id, roleId, adminId);
+
+            return Ok(result);
+        }
+
     }
 }
