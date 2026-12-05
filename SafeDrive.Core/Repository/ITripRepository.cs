@@ -20,5 +20,17 @@ namespace SafeDrive.Core.Repository
 
         Task<T> ExecuteInTransactionAsync<T>(
             Func<Task<T>> operation);
+        Task<(IReadOnlyList<Trip> Items, int TotalCount)>
+    GetPagedAsync(
+        int pageNumber,
+        int pageSize,
+        int? driverId,
+        int? vehicleId,
+        DateOnly? fromDate,
+        DateOnly? toDate,
+        decimal? minScore,
+        decimal? maxScore,
+        string? sortBy,
+        bool sortDescending);
     }
 }

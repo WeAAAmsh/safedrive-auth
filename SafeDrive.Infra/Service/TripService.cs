@@ -5,7 +5,7 @@ using SafeDrive.Core.Exceptions;
 using SafeDrive.Core.Mappings;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Service;
-
+using SafeDrive.Core.DTOs.Common;
 namespace SafeDrive.Infra.Service
 {
     public class TripService(
@@ -89,6 +89,68 @@ EndTripDto dto)
 
                     return completedTrip.ToDto();
                 });
+        }
+        public async Task<PagedResponseDto<TripResponseDto>>
+    GetTripsAsync(
+        int pageNumber,
+        int pageSize,
+        int? driverId,
+        int? vehicleId,
+        DateOnly? fromDate,
+        DateOnly? toDate,
+        decimal? minScore,
+        decimal? maxScore,
+        string? sortBy,
+        bool sortDescending)
+        {
+            if (driverId is <= 0 || vehicleId is <= 0)
+                throw new AppExceptions.BadRequestException(
+                    "Invalid driver or vehicle Id");
+
+            if (fromDate.HasValue && toDate.HasValue &&
+                fromDate.Value > toDate.Value)
+                throw new AppExceptions.BadRequestException(
+                    "Invalid date range");
+
+            if (minScore is < 0 or > 100 ||
+                maxScore is < 0 or > 100)
+                throw new AppExceptions.BadRequestException(
+                    "Score must be between 0 and 100");
+
+            if (minScore.HasValue && maxScore.HasValue &&
+                minScore.Value > maxScore.Value)
+                throw new AppExceptions.BadRequestException(
+                    "Invalid score range");
+
+            var safePage = Math.Max(1, pageNumber);
+            var safeSize = Math.Clamp(pageSize, 1, 100);
+
+            var (items, totalCount) =
+                await tripRepository.GetPagedAsync(
+                    safePage,
+                    safeSize,
+                    driverId,
+                    vehicleId,
+                    fromDate,
+                    toDate,
+                    minScore,
+                    maxScore,
+                    sortBy,
+                    sortDescending);
+
+            var dtos = items
+                .Select(t => t.ToDto())
+                .ToList();
+
+            var totalPages = (int)Math.Ceiling(
+                totalCount / (double)safeSize);
+
+            return new PagedResponseDto<TripResponseDto>(
+                dtos,
+                safePage,
+                safeSize,
+                totalCount,
+                totalPages);
         }
     }
 }
