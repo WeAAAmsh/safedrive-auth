@@ -34,6 +34,7 @@ builder.Services.AddScoped<ITripRepository, TripRepository>();
 builder.Services.AddScoped<IVehicleRepository, VehicleRepository>();
 builder.Services.AddScoped<IScoreRuleRepository, ScoreRuleRepository>();
 builder.Services.AddScoped<IDrivingEventRepository, DrivingEventRepository>();
+builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
 
 // Services & Validators
 builder.Services.AddValidatorsFromAssemblyContaining<CreateUserDtoValidators>();
@@ -44,6 +45,7 @@ builder.Services.AddScoped<ITripService, TripService>();
 builder.Services.AddScoped<IVehicleService, VehicleService>();
 builder.Services.AddScoped<IImageService, LocalImageService>();
 builder.Services.AddScoped<IScoreRuleService, ScoreRuleService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
 
 // Security
 builder.Services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
