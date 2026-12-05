@@ -28,6 +28,16 @@ namespace SafeDrive.Core.DTOs
     DateTime ScheduledAt,
     string Topic,
     CoachingSessionStatus Status,
-    string? Notes
+    string? Notes,
+    List<CoachingSessionEventDto> LinkedEvents
     );
+
+    public record CoachingSessionEventDto(
+    int EventId,
+    int TripId,
+    DrivingEventType Type,
+    EventSeverity Severity,
+    decimal SpeedKmh,
+    DateTime OccurredAt,
+    EventReviewStatus ReviewStatus);
 }
