@@ -179,5 +179,23 @@ int tripId, int driverId)
 
             return (items, totalCount);
         }
+        public async Task<Trip?> GetTripDetailsAsync(
+    int tripId, int? driverId)
+        {
+            var query = db.Trips
+                .AsNoTracking()
+                .Where(t => t.Id == tripId);
+
+            if (driverId.HasValue)
+                query = query.Where(t =>
+                    t.DriverId == driverId.Value);
+
+            return await query
+                .Include(t => t.Driver)
+                .Include(t => t.Vehicle)
+                .Include(t => t.DrivingEvents)
+                    .ThenInclude(e => e.ReviewedBy)
+                .FirstOrDefaultAsync();
+        }
     }
 }

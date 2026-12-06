@@ -32,5 +32,7 @@ namespace SafeDrive.Core.Repository
         decimal? maxScore,
         string? sortBy,
         bool sortDescending);
+        Task<Trip?> GetTripDetailsAsync(
+    int tripId, int? driverId);
     }
 }
