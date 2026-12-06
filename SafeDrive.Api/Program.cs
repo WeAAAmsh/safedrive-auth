@@ -21,7 +21,6 @@ using SafeDrive.Infra.Security;
 using SafeDrive.Infra.Service;
 using SafeDrive.Infra.Storage;
 using System.Text;
-using SafeDrive.Infra.Email;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -49,7 +48,6 @@ builder.Services.AddScoped<IVehicleService, VehicleService>();
 builder.Services.AddScoped<IImageService, LocalImageService>();
 builder.Services.AddScoped<IScoreRuleService, ScoreRuleService>();
 builder.Services.AddScoped<ICoachingSessionService, CoachingSessionService>();
-builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 
