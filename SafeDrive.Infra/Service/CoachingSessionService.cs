@@ -15,7 +15,8 @@ namespace SafeDrive.Infra.Service
     public class CoachingSessionService(
     ICoachingSessionRepository coachingSessionRepository,
     IValidator<CreateCoachingSessionDto> createValidator,
-    IValidator<RescheduleCoachingSessionDto> rescheduleValidator)
+    IValidator<RescheduleCoachingSessionDto> rescheduleValidator,
+    IValidator<CompleteCoachingSessionDto> completeValidator)
     : ICoachingSessionService
     {
         public async Task<CoachingSessionResponseDto> ScheduleAsync(int managerId, CreateCoachingSessionDto dto)
@@ -53,7 +54,7 @@ namespace SafeDrive.Infra.Service
 
             return created.ToDto();
         }
-
+        
         public async Task<CoachingSessionResponseDto> RescheduleAsync(int sessionId, RescheduleCoachingSessionDto dto)
         {
             await rescheduleValidator.ValidateAndThrowAsync(dto);
@@ -77,6 +78,44 @@ namespace SafeDrive.Infra.Service
             return session.ToDto();
         }
 
+        public async Task<CoachingSessionResponseDto> CompleteAsync(int sessionId, CompleteCoachingSessionDto dto)
+        {
+            await completeValidator.ValidateAndThrowAsync(dto);
+
+            var session = await coachingSessionRepository.GetByIdWithDetailsAsync(sessionId);
+            if (session == null)
+                throw new KeyNotFoundException("Coaching session not found.");
+
+            if (session.Status != CoachingSessionStatus.Scheduled)
+                throw new AppExceptions.BadRequestException(
+                    $"Only sessions with status '{CoachingSessionStatus.Scheduled}' can be marked as completed.");
+
+            session.Status = CoachingSessionStatus.Completed;
+            session.Notes = dto.Notes.Trim();
+            await coachingSessionRepository.UpdateAsync(session);
+
+            return session.ToDto();
+        }
+
+        public async Task<CoachingSessionResponseDto> MarkMissedAsync(int sessionId)
+        {
+            var session = await coachingSessionRepository.GetByIdWithDetailsAsync(sessionId);
+            if (session == null)
+                throw new KeyNotFoundException("Coaching session not found.");
+
+            if (session.Status != CoachingSessionStatus.Scheduled)
+                throw new AppExceptions.BadRequestException(
+                    $"Only sessions with status '{CoachingSessionStatus.Scheduled}' can be marked as missed.");
+
+            if (DateTime.UtcNow <= session.ScheduledAt)
+                throw new AppExceptions.BadRequestException(
+                    "A coaching session can only be marked as missed after its scheduled time.");
+
+            session.Status = CoachingSessionStatus.Missed;
+            await coachingSessionRepository.UpdateAsync(session);
+
+            return session.ToDto();
+        }
         public async Task<CoachingSessionResponseDto> GetByIdAsync(int sessionId, int requesterId, string requesterRole)
         {
             var session = await coachingSessionRepository.GetByIdWithDetailsAsync(sessionId);
