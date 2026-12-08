@@ -160,5 +160,19 @@ namespace SafeDrive.Infra.Service
                 totalCount,
                 totalPages);
         }
+        public async Task<TripDetailsResponseDto>
+    GetTripDetailsAsync(int tripId, int? driverId)
+        {
+            if (tripId <= 0)
+                throw new AppExceptions.BadRequestException(
+                    "Invalid trip Id");
+
+            var trip = await tripRepository
+                .GetTripDetailsAsync(tripId, driverId)
+                ?? throw new KeyNotFoundException(
+                    "Trip not found");
+
+            return trip.ToDetailsDto();
+        }
     }
 }

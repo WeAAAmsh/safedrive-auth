@@ -44,4 +44,13 @@ namespace SafeDrive.Core.Validators
                 .WithMessage("New ScheduledAt must be in the future.");
         }
     }
+    public class CompleteCoachingSessionDtoValidator : AbstractValidator<CompleteCoachingSessionDto>
+    {
+        public CompleteCoachingSessionDtoValidator()
+        {
+            RuleFor(x => x.Notes)
+                .NotEmpty().WithMessage("Notes are required when completing a coaching session.")
+                .MaximumLength(1000).WithMessage("Notes must not exceed 1000 characters.");
+        }
+    }
 }

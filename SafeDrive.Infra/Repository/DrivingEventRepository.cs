@@ -11,7 +11,9 @@ namespace SafeDrive.Infra.Repository
         public async Task<Trip?> GetDriverTripAsync(
             int tripId, int driverId)
         {
-            return await db.Trips.FirstOrDefaultAsync(t =>
+            return await db.Trips
+                .Include(t => t.Driver)
+                .FirstOrDefaultAsync(t =>
                 t.Id == tripId &&
                 t.DriverId == driverId);
         }

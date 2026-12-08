@@ -36,6 +36,24 @@ namespace SafeDrive.Api.Controllers
             return Ok(updated);
         }
 
+        [HttpPut("{id:int}/complete")]
+        [Authorize(Roles = "SafetyManager,Admin")]
+        public async Task<ActionResult<CoachingSessionResponseDto>> Complete(
+            int id,
+            [FromBody] CompleteCoachingSessionDto dto)
+        {
+            var updated = await coachingSessionService.CompleteAsync(id, dto);
+            return Ok(updated);
+        }
+
+        [HttpPut("{id:int}/miss")]
+        [Authorize(Roles = "SafetyManager,Admin")]
+        public async Task<ActionResult<CoachingSessionResponseDto>> MarkMissed(int id)
+        {
+            var updated = await coachingSessionService.MarkMissedAsync(id);
+            return Ok(updated);
+        }
+
         [HttpGet]
         [Authorize(Roles = "SafetyManager,Admin,Driver")]
         public async Task<ActionResult<PagedResponseDto<CoachingSessionResponseDto>>> GetAll(
