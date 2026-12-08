@@ -8,11 +8,13 @@ using SafeDrive.Core.Service;
 
 namespace SafeDrive.Infra.Service
 {
+
     public class DrivingEventService(
-    IDrivingEventRepository drivingEventRepository,
-    IValidator<CreateDrivingEventDto> validator,
-    ILiveMonitoringService liveMonitoringService)  
-    : IDrivingEventService
+IDrivingEventRepository drivingEventRepository,
+IValidator<CreateDrivingEventDto> validator,
+ILiveMonitoringService liveMonitoringService,
+IValidator<DisputeDrivingEventDto> disputeValidator)
+: IDrivingEventService
     {
         public async Task<DrivingEventResponseDto> CreateAsync(
             int driverId, CreateDrivingEventDto dto)
@@ -50,6 +52,57 @@ namespace SafeDrive.Infra.Service
                 createdEvent.ToLiveEventDto());
 
             return createdEvent.ToDto();
+
+        }
+        public async Task<DrivingEventResponseDto> DisputeAsync(
+    int driverId,
+    int eventId,
+    DisputeDrivingEventDto dto)
+        {
+            await disputeValidator.ValidateAndThrowAsync(dto);
+
+            if (eventId <= 0)
+                throw new AppExceptions.BadRequestException(
+                    "Invalid event Id");
+
+            var drivingEvent = await drivingEventRepository
+                .GetDriverEventAsync(eventId, driverId)
+                ?? throw new KeyNotFoundException(
+                    "Driving event not found");
+
+            var now = DateTime.UtcNow;
+            var cutoff = now.AddDays(-7);
+
+            if (drivingEvent.OccurredAt < cutoff)
+                throw new AppExceptions.BadRequestException(
+                    "Dispute period has expired");
+
+            if (drivingEvent.OccurredAt > now)
+                throw new AppExceptions.BadRequestException(
+                    "Event time is in the future");
+
+            if (drivingEvent.ReviewStatus != EventReviewStatus.New &&
+                drivingEvent.ReviewStatus != EventReviewStatus.Reviewed)
+                throw new AppExceptions.BadRequestException(
+                    "This event cannot be disputed");
+
+            var updated = await drivingEventRepository.DisputeAsync(
+                eventId,
+                driverId,
+                dto.DisputeReason.Trim(),
+                cutoff,
+                now);
+
+            if (!updated)
+                throw new AppExceptions.BadRequestException(
+                    "This event cannot be disputed");
+
+            var disputedEvent = await drivingEventRepository
+                .GetDriverEventAsync(eventId, driverId)
+                ?? throw new KeyNotFoundException(
+                    "Driving event not found");
+
+            return disputedEvent.ToDto();
         }
     }
 }

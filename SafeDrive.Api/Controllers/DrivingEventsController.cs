@@ -31,5 +31,27 @@ namespace SafeDrive.Api.Controllers
             return StatusCode(
                 StatusCodes.Status201Created, createdEvent);
         }
+        [HttpPut("{eventId:int}/dispute")]
+        [Authorize]
+        [Authorize(Roles = "Driver")]
+        public async Task<ActionResult<DrivingEventResponseDto>>
+    Dispute(
+        int eventId,
+        [FromBody] DisputeDrivingEventDto dto)
+        {
+            var userId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(userId, out int driverId)
+                || driverId <= 0)
+                return Unauthorized();
+
+            var result = await drivingEventService.DisputeAsync(
+                driverId,
+                eventId,
+                dto);
+
+            return Ok(result);
+        }
     }
 }

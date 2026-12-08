@@ -7,5 +7,14 @@ namespace SafeDrive.Core.Repository
         Task<Trip?> GetDriverTripAsync(int tripId, int driverId);
 
         Task<DrivingEvent> CreateAsync(DrivingEvent drivingEvent);
+        Task<DrivingEvent?> GetDriverEventAsync(
+    int eventId, int driverId);
+
+        Task<bool> DisputeAsync(
+            int eventId,
+            int driverId,
+            string reason,
+            DateTime cutoff,
+            DateTime now);
     }
 }
