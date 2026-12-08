@@ -10,11 +10,14 @@ namespace SafeDrive.Infra.Service
 {
 
     public class DrivingEventService(
-IDrivingEventRepository drivingEventRepository,
-IValidator<CreateDrivingEventDto> validator,
-ILiveMonitoringService liveMonitoringService,
-IValidator<DisputeDrivingEventDto> disputeValidator)
-: IDrivingEventService
+     IDrivingEventRepository drivingEventRepository,
+     IValidator<CreateDrivingEventDto> validator,
+     ILiveMonitoringService liveMonitoringService,
+     IValidator<DisputeDrivingEventDto> disputeValidator,
+     IValidator<DismissDrivingEventDto> dismissValidator,
+     IScoringService scoringService,
+     ITripRepository tripRepository)
+     : IDrivingEventService
     {
         public async Task<DrivingEventResponseDto> CreateAsync(
             int driverId, CreateDrivingEventDto dto)
@@ -103,6 +106,93 @@ IValidator<DisputeDrivingEventDto> disputeValidator)
                     "Driving event not found");
 
             return disputedEvent.ToDto();
+        }
+        public Task<DrivingEventResponseDto> ReviewAsync(
+    int eventId, int reviewerId)
+        {
+            return ChangeReviewStatusAsync(
+                eventId,
+                reviewerId,
+                EventReviewStatus.New,
+                EventReviewStatus.Reviewed,
+                null);
+        }
+
+        public Task<DrivingEventResponseDto> AcceptAsync(
+            int eventId, int reviewerId)
+        {
+            return ChangeReviewStatusAsync(
+                eventId,
+                reviewerId,
+                EventReviewStatus.Disputed,
+                EventReviewStatus.Accepted,
+                null);
+        }
+
+        public async Task<DrivingEventResponseDto> DismissAsync(
+            int eventId,
+            int reviewerId,
+            DismissDrivingEventDto dto)
+        {
+            await dismissValidator.ValidateAndThrowAsync(dto);
+
+            return await ChangeReviewStatusAsync(
+                eventId,
+                reviewerId,
+                EventReviewStatus.Disputed,
+                EventReviewStatus.Dismissed,
+                dto.ReviewNote.Trim());
+        }
+        private async Task<DrivingEventResponseDto>
+    ChangeReviewStatusAsync(
+        int eventId,
+        int reviewerId,
+        EventReviewStatus expectedStatus,
+        EventReviewStatus newStatus,
+        string? reviewNote)
+        {
+            if (eventId <= 0)
+                throw new AppExceptions.BadRequestException(
+                    "Invalid event Id");
+
+            return await tripRepository.ExecuteInTransactionAsync(
+                async () =>
+                {
+                    var drivingEvent = await drivingEventRepository
+                        .GetByIdAsync(eventId)
+                        ?? throw new KeyNotFoundException(
+                            "Driving event not found");
+
+                    if (drivingEvent.ReviewStatus != expectedStatus)
+                        throw new AppExceptions.BadRequestException(
+                            "Invalid event status transition");
+
+                    var updated = await drivingEventRepository
+                        .UpdateReviewStatusAsync(
+                            eventId,
+                            reviewerId,
+                            expectedStatus,
+                            newStatus,
+                            reviewNote);
+
+                    if (!updated)
+                        throw new AppExceptions.BadRequestException(
+                            "Invalid event status transition");
+
+                    if (newStatus == EventReviewStatus.Dismissed)
+                    {
+                        await scoringService
+                            .RecalculateTripAndDriverAsync(
+                                drivingEvent.TripId);
+                    }
+
+                    var updatedEvent = await drivingEventRepository
+                        .GetByIdAsync(eventId)
+                        ?? throw new KeyNotFoundException(
+                            "Driving event not found");
+
+                    return updatedEvent.ToDto();
+                });
         }
     }
 }

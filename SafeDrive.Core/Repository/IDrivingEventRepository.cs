@@ -1,4 +1,5 @@
 ﻿using SafeDrive.Core.Entities;
+using SafeDrive.Core.Enums;
 
 namespace SafeDrive.Core.Repository
 {
@@ -16,5 +17,13 @@ namespace SafeDrive.Core.Repository
             string reason,
             DateTime cutoff,
             DateTime now);
+        Task<DrivingEvent?> GetByIdAsync(int eventId);
+
+        Task<bool> UpdateReviewStatusAsync(
+            int eventId,
+            int reviewerId,
+            EventReviewStatus expectedStatus,
+            EventReviewStatus newStatus,
+            string? reviewNote);
     }
 }

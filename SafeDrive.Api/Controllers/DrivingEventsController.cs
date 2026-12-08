@@ -53,5 +53,61 @@ namespace SafeDrive.Api.Controllers
 
             return Ok(result);
         }
+        [HttpPut("{eventId:int}/review")]
+        [Authorize]
+        [Authorize(Roles = "Admin,SafetyManager")]
+        public async Task<ActionResult<DrivingEventResponseDto>>
+    Review(int eventId)
+        {
+            var userId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(userId, out int reviewerId)
+                || reviewerId <= 0)
+                return Unauthorized();
+
+            var result = await drivingEventService
+                .ReviewAsync(eventId, reviewerId);
+
+            return Ok(result);
+        }
+        [HttpPut("{eventId:int}/accept")]
+        [Authorize]
+        [Authorize(Roles = "Admin,SafetyManager")]
+        public async Task<ActionResult<DrivingEventResponseDto>>
+    Accept(int eventId)
+        {
+            var userId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(userId, out int reviewerId)
+                || reviewerId <= 0)
+                return Unauthorized();
+
+            var result = await drivingEventService
+                .AcceptAsync(eventId, reviewerId);
+
+            return Ok(result);
+        }
+        [HttpPut("{eventId:int}/dismiss")]
+        [Authorize]
+        [Authorize(Roles = "Admin,SafetyManager")]
+        public async Task<ActionResult<DrivingEventResponseDto>>
+    Dismiss(
+        int eventId,
+        [FromBody] DismissDrivingEventDto dto)
+        {
+            var userId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(userId, out int reviewerId)
+                || reviewerId <= 0)
+                return Unauthorized();
+
+            var result = await drivingEventService
+                .DismissAsync(eventId, reviewerId, dto);
+
+            return Ok(result);
+        }
     }
 }

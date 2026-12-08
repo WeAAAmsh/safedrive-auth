@@ -62,6 +62,33 @@ int eventId, int driverId)
 
             return affectedRows == 1;
         }
+        public async Task<DrivingEvent?> GetByIdAsync(
+    int eventId)
+        {
+            return await db.DrivingEvents
+                .AsNoTracking()
+                .Include(e => e.ReviewedBy)
+                .FirstOrDefaultAsync(e => e.Id == eventId);
+        }
+
+        public async Task<bool> UpdateReviewStatusAsync(
+            int eventId,
+            int reviewerId,
+            EventReviewStatus expectedStatus,
+            EventReviewStatus newStatus,
+            string? reviewNote)
+        {
+            var affectedRows = await db.DrivingEvents
+                .Where(e =>
+                    e.Id == eventId &&
+                    e.ReviewStatus == expectedStatus)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(e => e.ReviewStatus, newStatus)
+                    .SetProperty(e => e.ReviewedById, (int?)reviewerId)
+                    .SetProperty(e => e.ReviewNote, reviewNote));
+
+            return affectedRows == 1;
+        }
     }
 
 }
