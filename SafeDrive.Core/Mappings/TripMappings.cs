@@ -26,5 +26,24 @@ namespace SafeDrive.Core.Mappings
                 VehicleId = dto.VehicleId
             };
         }
+        public static TripDetailsResponseDto ToDetailsDto(
+    this Trip trip)
+        {
+            return new TripDetailsResponseDto(
+                trip.Id,
+                trip.Driver?.FullName ?? string.Empty,
+                trip.Vehicle?.PlateNumber ?? string.Empty,
+                trip.StartedAt,
+                trip.EndedAt,
+                trip.DistanceKm,
+                trip.Score,
+                trip.Status,
+                trip.DrivingEvents
+                    .OrderBy(e => e.OccurredAt)
+                    .ThenBy(e => e.Id)
+                    .Select(e => e.ToDto())
+                    .ToList()
+            );
+        }
     }
 }
