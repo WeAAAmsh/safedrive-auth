@@ -36,6 +36,7 @@ builder.Services.AddScoped<ITripRepository, TripRepository>();
 builder.Services.AddScoped<IVehicleRepository, VehicleRepository>();
 builder.Services.AddScoped<IScoreRuleRepository, ScoreRuleRepository>();
 builder.Services.AddScoped<IDrivingEventRepository, DrivingEventRepository>();
+builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
 builder.Services.AddScoped<ICoachingSessionRepository, CoachingSessionRepository>();
 
 // Services & Validators
@@ -47,6 +48,7 @@ builder.Services.AddScoped<ITripService, TripService>();
 builder.Services.AddScoped<IVehicleService, VehicleService>();
 builder.Services.AddScoped<IImageService, LocalImageService>();
 builder.Services.AddScoped<IScoreRuleService, ScoreRuleService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<ICoachingSessionService, CoachingSessionService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
@@ -58,7 +60,6 @@ builder.Services.AddScoped<ILiveMonitoringService, LiveMonitoringService>();
 builder.Services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
 builder.Services.AddSingleton<ITokenService, JwtTokenService>();
 builder.Services.AddScoped<IDrivingEventService, DrivingEventService>();
-
 
 // Hangfire
 builder.Services.AddHangfire(config => config
@@ -186,10 +187,10 @@ app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 
-if (app.Environment.IsDevelopment())
+app.UseHangfireDashboard("/hangfire", new DashboardOptions
 {
-    app.UseHangfireDashboard("/hangfire");
-}
+    Authorization = [new HangfireAdminAuthorizationFilter()]
+});
 
 RecurringJob.AddOrUpdate<NightlyScoringJob>(
     "nightly-driver-scoring",
