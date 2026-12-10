@@ -9,6 +9,8 @@ namespace SafeDrive.Infra.Repository;
 public class DashboardRepository(AppDbContext db) : IDashboardRepository
 {
     private static readonly DrivingEventType[] AllEventTypes = Enum.GetValues<DrivingEventType>();
+    private static readonly TimeZoneInfo AmmanTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman");
+
 
     public async Task<KpiCardsDto> GetKpiCardsAsync(DateTime nowUtc)
     {
@@ -21,7 +23,7 @@ public class DashboardRepository(AppDbContext db) : IDashboardRepository
                         && u.Role != null
                         && u.Role.Name == "Driver"
                         && u.Trips.Any(t => t.Status == TripStatus.Completed
-                                            && (t.EndedAt ?? t.StartedAt) >= thirtyDaysAgo))
+                                            && (t.EndedAt ) >= thirtyDaysAgo))
             .Select(u => u.CurrentScore)
             .ToListAsync();
 
@@ -133,7 +135,10 @@ public class DashboardRepository(AppDbContext db) : IDashboardRepository
 
     private static DateTime GetWeekStartUtc(DateTime utcDateTime)
     {
-        var date = utcDateTime.Date;
-        return DateTime.SpecifyKind(date.AddDays(-(int)date.DayOfWeek), DateTimeKind.Utc);
+        var utc = DateTime.SpecifyKind(utcDateTime, DateTimeKind.Utc);
+        var ammanTime = TimeZoneInfo.ConvertTimeFromUtc(utc, AmmanTimeZone);
+        var ammanWeekStart = ammanTime.Date.AddDays(-(int)ammanTime.DayOfWeek);
+        return TimeZoneInfo.ConvertTimeToUtc(ammanWeekStart, AmmanTimeZone);
     }
+
 }
