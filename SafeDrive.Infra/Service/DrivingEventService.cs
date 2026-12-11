@@ -112,6 +112,12 @@ namespace SafeDrive.Infra.Service
                 ?? throw new KeyNotFoundException(
                     "Driving event not found");
 
+            await notificationService.NotifyRoleAsync(
+    "SafetyManager",
+    "Driving event dispute",
+    $"Driver #{driverId} disputed event #{eventId}.",
+    $"/trips/{disputedEvent.TripId}");
+
             return disputedEvent.ToDto();
         }
     }
