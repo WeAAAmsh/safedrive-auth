@@ -99,5 +99,28 @@ namespace SafeDrive.Api.Controllers
 
             return Ok(result);
         }
+        [HttpGet("{tripId:int}")]
+        [Authorize]
+        [Authorize(Roles = "Admin,SafetyManager,Driver")]
+        public async Task<ActionResult<TripDetailsResponseDto>>
+    GetTripDetails(int tripId)
+        {
+            var userId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(userId, out int currentUserId)
+                || currentUserId <= 0)
+                return Unauthorized();
+
+            int? driverId = null;
+
+            if (User.IsInRole("Driver"))
+                driverId = currentUserId;
+
+            var result = await tripService
+                .GetTripDetailsAsync(tripId, driverId);
+
+            return Ok(result);
+        }
     }
 }

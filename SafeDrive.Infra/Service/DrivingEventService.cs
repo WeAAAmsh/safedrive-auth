@@ -10,14 +10,15 @@ namespace SafeDrive.Infra.Service
 {
 
     public class DrivingEventService(
-     IDrivingEventRepository drivingEventRepository,
-     IValidator<CreateDrivingEventDto> validator,
-     ILiveMonitoringService liveMonitoringService,
-     IValidator<DisputeDrivingEventDto> disputeValidator,
-     IValidator<DismissDrivingEventDto> dismissValidator,
-     IScoringService scoringService,
-     ITripRepository tripRepository)
-     : IDrivingEventService
+      IDrivingEventRepository drivingEventRepository,
+      IValidator<CreateDrivingEventDto> validator,
+      ILiveMonitoringService liveMonitoringService,
+      IValidator<DisputeDrivingEventDto> disputeValidator,
+      IValidator<DismissDrivingEventDto> dismissValidator,
+      IScoringService scoringService,
+      ITripRepository tripRepository,
+      INotificationService notificationService)
+      : IDrivingEventService
     {
         public async Task<DrivingEventResponseDto> CreateAsync(
             int driverId, CreateDrivingEventDto dto)
@@ -53,6 +54,15 @@ namespace SafeDrive.Infra.Service
             createdEvent.Trip = trip;
             await liveMonitoringService.BroadcastEventAsync(
                 createdEvent.ToLiveEventDto());
+
+            if (createdEvent.Severity == EventSeverity.High)
+            {
+                await notificationService.NotifyRoleAsync(
+                    "SafetyManager",
+                    "High-severity driving event",
+                    $"{trip.Driver?.FullName ?? "A driver"} had a {createdEvent.Type} event (High severity).",
+                    $"/trips/{createdEvent.TripId}");
+            }
 
             return createdEvent.ToDto();
 
@@ -104,6 +114,12 @@ namespace SafeDrive.Infra.Service
                 .GetDriverEventAsync(eventId, driverId)
                 ?? throw new KeyNotFoundException(
                     "Driving event not found");
+
+            await notificationService.NotifyRoleAsync(
+    "SafetyManager",
+    "Driving event dispute",
+    $"Driver #{driverId} disputed event #{eventId}.",
+    $"/trips/{disputedEvent.TripId}");
 
             return disputedEvent.ToDto();
         }
