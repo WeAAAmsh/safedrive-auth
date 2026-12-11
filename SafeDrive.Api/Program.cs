@@ -47,6 +47,7 @@ builder.Services.AddScoped<IVehicleService, VehicleService>();
 builder.Services.AddScoped<IImageService, LocalImageService>();
 builder.Services.AddScoped<IScoreRuleService, ScoreRuleService>();
 builder.Services.AddScoped<ICoachingSessionService, CoachingSessionService>();
+builder.Services.AddScoped<IScorecardService, ScorecardService>();
 
 // Live monitoring (FR-19): the service lives in Api, next to the Hub
 builder.Services.AddScoped<ILiveMonitoringService, LiveMonitoringService>();
