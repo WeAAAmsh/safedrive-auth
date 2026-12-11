@@ -63,10 +63,11 @@ int eventId, int driverId)
             return affectedRows == 1;
         }
         public async Task<DrivingEvent?> GetByIdAsync(
-    int eventId)
+     int eventId)
         {
             return await db.DrivingEvents
                 .AsNoTracking()
+                .Include(e => e.Trip)
                 .Include(e => e.ReviewedBy)
                 .FirstOrDefaultAsync(e => e.Id == eventId);
         }

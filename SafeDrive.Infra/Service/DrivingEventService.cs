@@ -171,44 +171,69 @@ namespace SafeDrive.Infra.Service
                 throw new AppExceptions.BadRequestException(
                     "Invalid event Id");
 
-            return await tripRepository.ExecuteInTransactionAsync(
-                async () =>
-                {
-                    var drivingEvent = await drivingEventRepository
-                        .GetByIdAsync(eventId)
-                        ?? throw new KeyNotFoundException(
-                            "Driving event not found");
-
-                    if (drivingEvent.ReviewStatus != expectedStatus)
-                        throw new AppExceptions.BadRequestException(
-                            "Invalid event status transition");
-
-                    var updated = await drivingEventRepository
-                        .UpdateReviewStatusAsync(
-                            eventId,
-                            reviewerId,
-                            expectedStatus,
-                            newStatus,
-                            reviewNote);
-
-                    if (!updated)
-                        throw new AppExceptions.BadRequestException(
-                            "Invalid event status transition");
-
-                    if (newStatus == EventReviewStatus.Dismissed)
+            var (result, driverId) =
+                await tripRepository.ExecuteInTransactionAsync(
+                    async () =>
                     {
-                        await scoringService
-                            .RecalculateTripAndDriverAsync(
-                                drivingEvent.TripId);
-                    }
+                        var drivingEvent = await drivingEventRepository
+                            .GetByIdAsync(eventId)
+                            ?? throw new KeyNotFoundException(
+                                "Driving event not found");
 
-                    var updatedEvent = await drivingEventRepository
-                        .GetByIdAsync(eventId)
-                        ?? throw new KeyNotFoundException(
-                            "Driving event not found");
+                        var trip = drivingEvent.Trip
+                            ?? throw new KeyNotFoundException(
+                                "Trip not found");
 
-                    return updatedEvent.ToDto();
-                });
+                        if (drivingEvent.ReviewStatus != expectedStatus)
+                            throw new AppExceptions.BadRequestException(
+                                "Invalid event status transition");
+
+                        var updated = await drivingEventRepository
+                            .UpdateReviewStatusAsync(
+                                eventId,
+                                reviewerId,
+                                expectedStatus,
+                                newStatus,
+                                reviewNote);
+
+                        if (!updated)
+                            throw new AppExceptions.BadRequestException(
+                                "Invalid event status transition");
+
+                        if (newStatus == EventReviewStatus.Dismissed)
+                        {
+                            await scoringService
+                                .RecalculateTripAndDriverAsync(
+                                    drivingEvent.TripId);
+                        }
+
+                        var updatedEvent = await drivingEventRepository
+                            .GetByIdAsync(eventId)
+                            ?? throw new KeyNotFoundException(
+                                "Driving event not found");
+
+                        return (updatedEvent.ToDto(), trip.DriverId);
+                    });
+
+            if (newStatus == EventReviewStatus.Accepted)
+            {
+                await notificationService.NotifyUserAsync(
+                    driverId,
+                    "Driving event accepted",
+                    $"Event #{eventId} was accepted and remains in your score.",
+                    $"/trips/{result.TripId}");
+            }
+
+            if (newStatus == EventReviewStatus.Dismissed)
+            {
+                await notificationService.NotifyUserAsync(
+                    driverId,
+                    "Driving event dismissed",
+                    $"Event #{eventId} was dismissed and your score was recalculated.",
+                    $"/trips/{result.TripId}");
+            }
+
+            return result;
         }
     }
 }
