@@ -1,4 +1,3 @@
-using System.Text;
 using FluentValidation;
 using Hangfire;
 using Hangfire.PostgreSql;
@@ -15,11 +14,13 @@ using SafeDrive.Core.Service;
 using SafeDrive.Core.Storage;
 using SafeDrive.Core.Validators;
 using SafeDrive.Infra.Data;
+using SafeDrive.Infra.Email;
 using SafeDrive.Infra.Jobs;
 using SafeDrive.Infra.Repository;
 using SafeDrive.Infra.Security;
 using SafeDrive.Infra.Service;
 using SafeDrive.Infra.Storage;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,6 +36,7 @@ builder.Services.AddScoped<ITripRepository, TripRepository>();
 builder.Services.AddScoped<IVehicleRepository, VehicleRepository>();
 builder.Services.AddScoped<IScoreRuleRepository, ScoreRuleRepository>();
 builder.Services.AddScoped<IDrivingEventRepository, DrivingEventRepository>();
+builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
 builder.Services.AddScoped<ICoachingSessionRepository, CoachingSessionRepository>();
 
 // Services & Validators
@@ -46,8 +48,11 @@ builder.Services.AddScoped<ITripService, TripService>();
 builder.Services.AddScoped<IVehicleService, VehicleService>();
 builder.Services.AddScoped<IImageService, LocalImageService>();
 builder.Services.AddScoped<IScoreRuleService, ScoreRuleService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<ICoachingSessionService, CoachingSessionService>();
 builder.Services.AddScoped<IScorecardService, ScorecardService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 
 // Live monitoring (FR-19): the service lives in Api, next to the Hub
 builder.Services.AddScoped<ILiveMonitoringService, LiveMonitoringService>();
@@ -56,7 +61,6 @@ builder.Services.AddScoped<ILiveMonitoringService, LiveMonitoringService>();
 builder.Services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
 builder.Services.AddSingleton<ITokenService, JwtTokenService>();
 builder.Services.AddScoped<IDrivingEventService, DrivingEventService>();
-
 
 // Hangfire
 builder.Services.AddHangfire(config => config
@@ -104,6 +108,10 @@ if (string.IsNullOrWhiteSpace(jwt.Key))
 
 builder.Services.Configure<JwtSettings>(
     builder.Configuration.GetSection("jwt"));
+
+builder.Services.Configure<SmtpSettings>(
+    builder.Configuration.GetSection("Smtp"));
+
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -180,10 +188,10 @@ app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 
-if (app.Environment.IsDevelopment())
+app.UseHangfireDashboard("/hangfire", new DashboardOptions
 {
-    app.UseHangfireDashboard("/hangfire");
-}
+    Authorization = [new HangfireAdminAuthorizationFilter()]
+});
 
 RecurringJob.AddOrUpdate<NightlyScoringJob>(
     "nightly-driver-scoring",

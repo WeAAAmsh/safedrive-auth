@@ -21,5 +21,7 @@ namespace SafeDrive.Core.Service
     decimal? maxScore,
     string? sortBy,
     bool sortDescending);
+        Task<TripDetailsResponseDto> GetTripDetailsAsync(
+    int tripId, int? driverId);
     }
 }

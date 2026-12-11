@@ -1,4 +1,5 @@
 ﻿using Hangfire;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SafeDrive.Infra.Jobs;
 
@@ -6,7 +7,7 @@ namespace SafeDrive.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-// [Authorize(Roles = "Admin")]
+[Authorize(Roles = "Admin")]
 public class JobsController(IBackgroundJobClient backgroundJobs) : ControllerBase
 {
     [HttpPost("nightly-scoring")]
