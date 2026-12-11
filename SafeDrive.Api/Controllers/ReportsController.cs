@@ -11,7 +11,6 @@ namespace SafeDrive.Api.Controllers;
 [Authorize(Roles = "Admin,SafetyManager")]
 public class ReportsController(IScorecardService scorecardService) : ControllerBase
 {
-    // GET /api/Reports/scorecards?from=2026-01-01&to=2026-12-31&driverId=3
     [HttpGet("scorecards")]
     public async Task<ActionResult<List<DriverScorecardRowDto>>> GetScorecards(
         [FromQuery] DateTime from,
