@@ -71,6 +71,7 @@ builder.Services.AddHangfire(config => config
 
 builder.Services.AddHangfireServer();
 builder.Services.AddScoped<NightlyScoringJob>();
+builder.Services.AddScoped<WeeklyScorecardJob>();
 
 // Controllers & Exception Handling
 builder.Services.AddControllers();
@@ -111,7 +112,6 @@ builder.Services.Configure<JwtSettings>(
 builder.Services.Configure<SmtpSettings>(
     builder.Configuration.GetSection("Smtp"));
 
-
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -146,7 +146,6 @@ builder.Services
         };
     });
 
-
 // Authorization Policies
 builder.Services.AddAuthorization(options =>
 {
@@ -159,7 +158,6 @@ builder.Services.AddAuthorization(options =>
         policy => policy.RequireAuthenticatedUser());
 });
 
-
 var app = builder.Build();
 
 // Run Database Seeder on startup
@@ -167,7 +165,6 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await DbSeeder.SeedAsync(db);
-
 }
 
 app.UseExceptionHandler();
@@ -196,6 +193,15 @@ RecurringJob.AddOrUpdate<NightlyScoringJob>(
     "nightly-driver-scoring",
     job => job.ExecuteAsync(),
     "0 2 * * *",
+    new RecurringJobOptions
+    {
+        TimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman")
+    });
+
+RecurringJob.AddOrUpdate<WeeklyScorecardJob>(
+    "weekly-driver-scorecard",
+    job => job.ExecuteAsync(),
+    "0 8 * * 0",
     new RecurringJobOptions
     {
         TimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman")
