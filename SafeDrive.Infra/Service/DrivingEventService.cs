@@ -5,20 +5,22 @@ using SafeDrive.Core.Exceptions;
 using SafeDrive.Core.Mappings;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Service;
+using Hangfire;
+using SafeDrive.Infra.Jobs;
 
 namespace SafeDrive.Infra.Service
 {
 
     public class DrivingEventService(
-      IDrivingEventRepository drivingEventRepository,
-      IValidator<CreateDrivingEventDto> validator,
-      ILiveMonitoringService liveMonitoringService,
-      IValidator<DisputeDrivingEventDto> disputeValidator,
-      IValidator<DismissDrivingEventDto> dismissValidator,
-      IScoringService scoringService,
-      ITripRepository tripRepository,
-      INotificationService notificationService)
-      : IDrivingEventService
+     IDrivingEventRepository drivingEventRepository,
+     IValidator<CreateDrivingEventDto> validator,
+     ILiveMonitoringService liveMonitoringService,
+     IValidator<DisputeDrivingEventDto> disputeValidator,
+     IValidator<DismissDrivingEventDto> dismissValidator,
+     IBackgroundJobClient backgroundJobs,
+     ITripRepository tripRepository,
+     INotificationService notificationService)
+     : IDrivingEventService
     {
         public async Task<DrivingEventResponseDto> CreateAsync(
             int driverId, CreateDrivingEventDto dto)
@@ -198,15 +200,7 @@ namespace SafeDrive.Infra.Service
 
                         if (!updated)
                             throw new AppExceptions.BadRequestException(
-                                "Invalid event status transition");
-
-                        if (newStatus == EventReviewStatus.Dismissed)
-                        {
-                            await scoringService
-                                .RecalculateTripAndDriverAsync(
-                                    drivingEvent.TripId);
-                        }
-
+                           "Invalid event status transition");
                         var updatedEvent = await drivingEventRepository
                             .GetByIdAsync(eventId)
                             ?? throw new KeyNotFoundException(
@@ -226,10 +220,13 @@ namespace SafeDrive.Infra.Service
 
             if (newStatus == EventReviewStatus.Dismissed)
             {
+                backgroundJobs.Enqueue<RecalculateTripAndDriverJob>(
+                    job => job.ExecuteAsync(result.TripId));
+
                 await notificationService.NotifyUserAsync(
                     driverId,
                     "Driving event dismissed",
-                    $"Event #{eventId} was dismissed and your score was recalculated.",
+                    $"Event #{eventId} was dismissed and your score will be recalculated.",
                     $"/trips/{result.TripId}");
             }
 
