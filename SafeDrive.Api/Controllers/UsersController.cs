@@ -5,6 +5,8 @@ using SafeDrive.Core.DTOs;
 using SafeDrive.Core.DTOs.Common;
 using SafeDrive.Core.Enums;
 using SafeDrive.Core.Service;
+using Microsoft.AspNetCore.RateLimiting;
+
 
 namespace SafeDrive.Api.Controllers
 {
@@ -37,7 +39,7 @@ namespace SafeDrive.Api.Controllers
             return Ok(result);
         }
 
-
+        [EnableRateLimiting("login-limit")]
         [HttpPost("login")]
         public async Task<ActionResult<LoginResponseDto>> Login([FromBody] LoginDto dto)
         {
