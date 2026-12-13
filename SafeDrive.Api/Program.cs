@@ -72,7 +72,7 @@ builder.Services.AddHangfire(config => config
 
 builder.Services.AddHangfireServer();
 builder.Services.AddScoped<NightlyScoringJob>();
-
+builder.Services.AddScoped<RecalculateTripAndDriverJob>();
 // Controllers & Exception Handling
 builder.Services.AddControllers();
 builder.Services.AddSignalR(); // FR-19
