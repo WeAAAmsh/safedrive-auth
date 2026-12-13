@@ -6,5 +6,9 @@ namespace SafeDrive.Core.Service
     {
         Task<DrivingEventResponseDto> CreateAsync(
             int driverId, CreateDrivingEventDto dto);
+        Task<DrivingEventResponseDto> DisputeAsync(
+    int driverId,
+    int eventId,
+    DisputeDrivingEventDto dto);
     }
 }
