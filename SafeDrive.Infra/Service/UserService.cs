@@ -2,7 +2,9 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using SafeDrive.Core.DTOs;
+using SafeDrive.Core.DTOs.Common;
 using SafeDrive.Core.Entities;
+using SafeDrive.Core.Enums;
 using SafeDrive.Core.Exceptions;
 using SafeDrive.Core.Mappings;
 using SafeDrive.Core.Repository;
@@ -200,7 +202,20 @@ namespace SafeDrive.Infra.Service
 
             return user.ToDtoList();
         }
-    
+
+        public async Task<PagedResponseDto<UserListResponseDto>> GetDriversAsync(int pageNumber,int pageSize, string? search, RiskLevel? riskLevel, string? sortBy, bool sortDescending)
+        {
+            var safePageNumber = Math.Max(1, pageNumber);
+            var safePageSize = Math.Clamp(pageSize, 1, 100);
+
+            var (items, totalCount) = await userRepository.GetDriversPagedAsync(safePageNumber, safePageSize, search, riskLevel, sortBy, sortDescending);
+
+            var todtos = items.Select(u => u.ToDtoList()).ToList();
+            var totalPages = (int)Math.Ceiling(totalCount / (double)safePageSize);
+
+            return new PagedResponseDto<UserListResponseDto>(todtos, safePageNumber, safePageSize, totalCount, totalPages);
+        }
+
 
     }
 }

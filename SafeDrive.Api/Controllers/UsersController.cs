@@ -2,6 +2,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SafeDrive.Core.DTOs;
+using SafeDrive.Core.DTOs.Common;
+using SafeDrive.Core.Enums;
 using SafeDrive.Core.Service;
 
 namespace SafeDrive.Api.Controllers
@@ -129,6 +131,15 @@ namespace SafeDrive.Api.Controllers
 
             var result = await userService.ChangeUserRoleAsync(id, roleId, adminId);
 
+            return Ok(result);
+        }
+
+        [Route("GetDrivers")]
+        [HttpGet]
+        [Authorize(Roles = "Admin,SafetyManager")]
+        public async Task<ActionResult<PagedResponseDto<UserListResponseDto>>> GetDrivers([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10,[FromQuery] string? search = null,[FromQuery] RiskLevel? riskLevel = null, [FromQuery] string? sortBy = null, [FromQuery] bool sortDescending = false)
+        {
+            var result = await userService.GetDriversAsync(pageNumber, pageSize, search, riskLevel, sortBy, sortDescending);
             return Ok(result);
         }
 
