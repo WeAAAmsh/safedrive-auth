@@ -1,5 +1,7 @@
 ﻿using SafeDrive.Core.DTOs;
+using SafeDrive.Core.DTOs.Common;
 using SafeDrive.Core.Entities;
+using SafeDrive.Core.Enums;
 
 namespace SafeDrive.Core.Service
 {
@@ -14,7 +16,6 @@ namespace SafeDrive.Core.Service
         Task<List<UserListResponseDto>> GetAllUsers(string? search);
         Task<UserListResponseDto> DeactivateUserAsync(int userId, int currentAdminId);
         Task<UserListResponseDto> ChangeUserRoleAsync(int userId, int newRoleId, int currentAdminId);
-
+        Task<PagedResponseDto<UserListResponseDto>> GetDriversAsync(int pageNumber, int pageSize, string? search,RiskLevel? riskLevel, string? sortBy, bool sortDescending);
     }
-
 }

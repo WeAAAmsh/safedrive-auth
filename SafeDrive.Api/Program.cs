@@ -15,6 +15,7 @@ using SafeDrive.Core.Storage;
 using SafeDrive.Core.Validators;
 using SafeDrive.Infra.Data;
 using SafeDrive.Infra.Email;
+using System.Threading.RateLimiting;
 using SafeDrive.Infra.Jobs;
 using SafeDrive.Infra.Repository;
 using SafeDrive.Infra.Security;
@@ -72,6 +73,7 @@ builder.Services.AddHangfire(config => config
 builder.Services.AddHangfireServer();
 builder.Services.AddScoped<NightlyScoringJob>();
 builder.Services.AddScoped<WeeklyScorecardJob>();
+builder.Services.AddScoped<RecalculateTripAndDriverJob>();
 
 // Controllers & Exception Handling
 builder.Services.AddControllers();
@@ -158,6 +160,34 @@ builder.Services.AddAuthorization(options =>
         policy => policy.RequireAuthenticatedUser());
 });
 
+// Bonus:Rate Limiting to protect Login against Brute-Force attacks
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("login-limit", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }));
+
+    options.OnRejected = async (context, token) =>
+    {
+        context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+        await context.HttpContext.Response.WriteAsJsonAsync(new
+        {
+            title = "Too many login attempts",
+            status = 429,
+            detail = "Too many login attempts. Please try again after 1 minute."
+        }, cancellationToken: token);
+    };
+});
+
+
+
 var app = builder.Build();
 
 // Run Database Seeder on startup
@@ -183,9 +213,10 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.UseHangfireDashboard("/hangfire", new DashboardOptions
-{
+{ 
     Authorization = [new HangfireAdminAuthorizationFilter()]
 });
 
