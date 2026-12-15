@@ -41,6 +41,8 @@ public class WeeklyScorecardJob(
             })
             .ToListAsync();
 
+        var failed = 0;
+
         foreach (var d in drivers)
         {
             var scoreText = d.CurrentScore.HasValue ? $"{d.CurrentScore.Value}/100" : "No data";
@@ -66,9 +68,13 @@ public class WeeklyScorecardJob(
             }
             catch (Exception ex)
             {
+                failed++;
                 logger.LogWarning(ex, "Failed to send weekly scorecard email to {Email}", d.Email);
             }
         }
+
+        if (drivers.Count > 0 && failed == drivers.Count)
+            throw new InvalidOperationException("All weekly scorecard emails failed.");
     }
 
     private static DateTime GetLastSevenDaysStartInAmmanUtc(DateTime utcNow)
