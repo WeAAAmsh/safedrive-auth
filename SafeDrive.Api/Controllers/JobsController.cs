@@ -16,4 +16,11 @@ public class JobsController(IBackgroundJobClient backgroundJobs) : ControllerBas
         var jobId = backgroundJobs.Enqueue<NightlyScoringJob>(job => job.ExecuteAsync());
         return Accepted(new { jobId, message = "Nightly driver scoring job enqueued." });
     }
+    [HttpPost("weekly-scorecard")]
+    public IActionResult TriggerWeeklyScorecard()
+    {
+        var jobId = backgroundJobs.Enqueue<WeeklyScorecardJob>(job => job.ExecuteAsync());
+        return Accepted(new { jobId, message = "Weekly driver scorecard email job enqueued." });
+    }
+
 }
