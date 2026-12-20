@@ -38,11 +38,12 @@ public class ScorecardService(AppDbContext db) : IScorecardService
             .Select(t => new { t.DriverId, t.DistanceKm, t.Score })
             .ToListAsync();
 
-        // 3) Events of those trips (dismissed events are not counted)
+        // 3) Events of completed trips in the range (dismissed events are not counted)
         var events = await db.DrivingEvents
             .AsNoTracking()
             .Where(e => driverIds.Contains(e.Trip!.DriverId)
                         && e.ReviewStatus != EventReviewStatus.Dismissed
+                        && e.Trip.Status == TripStatus.Completed
                         && e.Trip.StartedAt >= start && e.Trip.StartedAt < end)
             .Select(e => new { e.Trip!.DriverId, e.Type })
             .ToListAsync();
