@@ -1,11 +1,12 @@
-﻿using Microsoft.EntityFrameworkCore;
-using SafeDrive.Core.Enums;
-using SafeDrive.Core.Service;
-using SafeDrive.Infra.Data;
-using ClosedXML.Excel;
+﻿using ClosedXML.Excel;
+using Microsoft.EntityFrameworkCore;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using SafeDrive.Core.Common;
+using SafeDrive.Core.Enums;
+using SafeDrive.Core.Service;
+using SafeDrive.Infra.Data;
 
 namespace SafeDrive.Infra.Service;
 
@@ -75,7 +76,7 @@ public class ScorecardService(AppDbContext db) : IScorecardService
                 myTrips.Count,
                 distance,
                 score,
-                d.CurrentScore == null ? "No data" : d.RiskLevel.ToString(),
+                ScoreCalculator.GetRiskLevel(score) == RiskLevel.NoData ? "No data" : ScoreCalculator.GetRiskLevel(score).ToString(),
                 myEvents.Count(e => e.Type == DrivingEventType.Speeding),
                 myEvents.Count(e => e.Type == DrivingEventType.HarshBraking),
                 myEvents.Count(e => e.Type == DrivingEventType.HarshAcceleration),
