@@ -51,6 +51,7 @@ builder.Services.AddScoped<IImageService, LocalImageService>();
 builder.Services.AddScoped<IScoreRuleService, ScoreRuleService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<ICoachingSessionService, CoachingSessionService>();
+builder.Services.AddScoped<IScorecardService, ScorecardService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 
