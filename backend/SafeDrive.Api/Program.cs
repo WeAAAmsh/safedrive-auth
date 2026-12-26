@@ -187,6 +187,18 @@ builder.Services.AddRateLimiter(options =>
     };
 });
 
+// CORS for Angular Frontend & SignalR
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AngularFrontend", policy =>
+    {
+        policy.WithOrigins("http://localhost:4200", "https://localhost:4200")
+              .AllowAnyHeader()
+              .AllowAnyMethod()
+              .AllowCredentials();
+    });
+});
+
 
 
 var app = builder.Build();
@@ -212,6 +224,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+app.UseCors("AngularFrontend");
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
