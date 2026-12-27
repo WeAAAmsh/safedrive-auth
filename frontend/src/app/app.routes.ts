@@ -5,6 +5,7 @@ import { Vehicles } from './pages/vehicles/vehicles';
 import { Login } from './pages/login/login';
 import { TripDetailsComponent } from './pages/trip-details/trip-details';
 import { CoachingSessionDetailsComponent } from './pages/coaching-session-details/coaching-session-details';
+import { LiveMonitoring } from './pages/live-monitoring/live-monitoring';
 
 export const routes: Routes = [
   {
@@ -16,6 +17,7 @@ export const routes: Routes = [
       { path: 'trips/:id', component: TripDetailsComponent },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'coaching-sessions/:id', component: CoachingSessionDetailsComponent },
+      { path: 'live-monitoring', component: LiveMonitoring },
     ],
   },
   {
