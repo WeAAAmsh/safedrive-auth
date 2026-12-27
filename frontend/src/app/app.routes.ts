@@ -1,27 +1,27 @@
 import { Routes } from '@angular/router';
-import { AdminLayout } from './layouts/admin-layout/admin-layout';
-import { Dashboard } from './pages/dashboard/dashboard';
-import { Vehicles } from './pages/vehicles/vehicles';
-import { Login } from './pages/login/login';
-import { TripDetailsComponent } from './pages/trip-details/trip-details';
-import { CoachingSessionDetailsComponent } from './pages/coaching-session-details/coaching-session-details';
-import { LiveMonitoring } from './pages/live-monitoring/live-monitoring';
+import { NotFound } from './pages/not-found/not-found';
+
 
 export const routes: Routes = [
   {
     path: '',
-    component: AdminLayout,
+    loadComponent: () => import('./Layout/public-layout/public-layout').then(m => m.PublicLayout),
     children: [
-      { path: 'dashboard', component: Dashboard },
-      { path: 'vehicles', component: Vehicles },
-      { path: 'trips/:id', component: TripDetailsComponent },
-      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-      { path: 'coaching-sessions/:id', component: CoachingSessionDetailsComponent },
-      { path: 'live-monitoring', component: LiveMonitoring },
-    ],
+      {
+        path: '',
+        loadComponent: () => import('./pages/home/home').then(m => m.Home)
+      },
+      {
+        path: 'login',
+        loadComponent: () => import('./pages/login/login').then(m => m.Login)
+      }
+    ]
   },
   {
-    path: 'login',
-    component: Login,
+    path: 'admin',
+    loadComponent: () => import('./pages/admin/admin-layout/admin-layout').then(m => m.AdminLayout),
+    loadChildren: () => import('./pages/admin/admin.routes').then(m => m.ADMIN_ROUTES)
   },
+  {path:'**',
+    component:NotFound}
 ];
