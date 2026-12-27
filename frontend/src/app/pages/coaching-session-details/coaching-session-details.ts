@@ -86,6 +86,6 @@ export class CoachingSessionDetailsComponent implements OnInit {
   }
 
   goBack(): void {
-    this.router.navigate(['/dashboard']);
+    this.router.navigate(['/admin']);
   }
 }

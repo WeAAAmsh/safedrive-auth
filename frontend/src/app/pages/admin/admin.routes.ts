@@ -3,6 +3,21 @@ import { Routes } from '@angular/router';
 export const ADMIN_ROUTES: Routes = [
   {
     path: '',
-    loadComponent: () => import('./admin-dashboard/admin-dashboard').then(m => m.AdminDashboard)
-  }
+    loadComponent: () => import('./admin-dashboard/admin-dashboard').then((m) => m.AdminDashboard),
+  },
+  {
+    path: 'live-monitoring',
+    loadComponent: () => import('../live-monitoring/live-monitoring').then((m) => m.LiveMonitoring),
+  },
+  {
+    path: 'trips/:id',
+    loadComponent: () => import('../trip-details/trip-details').then((m) => m.TripDetailsComponent),
+  },
+  {
+    path: 'coaching-sessions/:id',
+    loadComponent: () =>
+      import('../coaching-session-details/coaching-session-details').then(
+        (m) => m.CoachingSessionDetailsComponent,
+      ),
+  },
 ];
