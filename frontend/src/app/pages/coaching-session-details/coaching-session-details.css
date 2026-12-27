@@ -1,0 +1,114 @@
+.coaching-container {
+  padding: 24px;
+  color: #263238;
+}
+
+h2 {
+  margin: 20px 0;
+}
+
+.back-button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  background: #e8eef5;
+  cursor: pointer;
+}
+
+.details-card {
+  background: #fff;
+  padding: 22px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
+}
+
+.details-card h3 {
+  margin-top: 0;
+  margin-bottom: 20px;
+}
+
+.details-grid,
+.event-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.details-grid div,
+.event-grid div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.details-grid span,
+.event-grid span,
+.notes-section span {
+  color: #718096;
+  font-size: 14px;
+}
+
+.details-grid strong,
+.event-grid strong {
+  overflow-wrap: anywhere;
+}
+
+.notes-section {
+  margin-top: 24px;
+}
+
+.notes-section p {
+  color: #475569;
+}
+
+.events-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.event-card {
+  padding: 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.event-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.event-header h4 {
+  margin: 0;
+}
+
+.event-header span {
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: #e2e8f0;
+  font-size: 13px;
+}
+
+.message,
+.error-message {
+  padding: 16px;
+  margin: 16px 0;
+  border-radius: 8px;
+  background: #f1f5f9;
+}
+
+.error-message {
+  color: #b42318;
+  background: #fef3f2;
+}
+
+@media (max-width: 600px) {
+  .details-grid,
+  .event-grid {
+    grid-template-columns: 1fr;
+  }
+}

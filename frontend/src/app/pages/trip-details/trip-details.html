@@ -1,0 +1,127 @@
+<div class="trip-details-container">
+  <button class="back-button" (click)="goBack()">← Back to Dashboard</button>
+
+  <h2>Trip Details</h2>
+
+  <div *ngIf="isLoading" class="message">Loading trip details...</div>
+
+  <div *ngIf="errorMessage && !isLoading" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <ng-container *ngIf="trip && !isLoading">
+    <section class="details-card">
+      <h3>General Information</h3>
+
+      <div class="details-grid">
+        <div>
+          <span>Trip ID</span>
+          <strong>{{ trip.id }}</strong>
+        </div>
+
+        <div>
+          <span>Driver</span>
+          <strong>{{ trip.driverName }}</strong>
+        </div>
+
+        <div>
+          <span>Vehicle Plate</span>
+          <strong>{{ trip.vehiclePlateNumber }}</strong>
+        </div>
+
+        <div>
+          <span>Status</span>
+          <strong>{{ trip.status }}</strong>
+        </div>
+
+        <div>
+          <span>Started At</span>
+          <strong>{{ trip.startedAt | date: 'medium' }}</strong>
+        </div>
+
+        <div>
+          <span>Ended At</span>
+          <strong>
+            {{ trip.endedAt ? (trip.endedAt | date: 'medium') : 'Not ended yet' }}
+          </strong>
+        </div>
+
+        <div>
+          <span>Distance</span>
+          <strong>
+            {{ trip.distanceKm !== null ? trip.distanceKm + ' km' : 'Not available' }}
+          </strong>
+        </div>
+
+        <div>
+          <span>Score</span>
+          <strong>
+            {{ trip.score !== null ? trip.score : 'Not available' }}
+          </strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="details-card">
+      <h3>Driving Events</h3>
+
+      <p *ngIf="trip.events.length === 0">No events recorded for this trip.</p>
+
+      <div class="events-list">
+        <article class="event-card" *ngFor="let event of trip.events">
+          <div class="event-header">
+            <h4>{{ getEventType(event.type) }}</h4>
+            <span>{{ getSeverity(event.severity) }}</span>
+          </div>
+
+          <div class="event-grid">
+            <div>
+              <span>Event ID</span>
+              <strong>{{ event.id }}</strong>
+            </div>
+
+            <div>
+              <span>Speed</span>
+              <strong>
+                {{ event.speedKmh !== null ? event.speedKmh + ' km/h' : 'N/A' }}
+              </strong>
+            </div>
+
+            <div>
+              <span>Occurred At</span>
+              <strong>{{ event.occurredAt | date: 'medium' }}</strong>
+            </div>
+
+            <div>
+              <span>Review Status</span>
+              <strong>{{ getReviewStatus(event.reviewStatus) }}</strong>
+            </div>
+
+            <div>
+              <span>Location</span>
+              <strong>
+                {{ event.latitude ?? 'N/A' }},
+                {{ event.longitude ?? 'N/A' }}
+              </strong>
+            </div>
+
+            <div>
+              <span>Reviewer</span>
+              <strong>{{ event.reviewerName ?? 'Not reviewed yet' }}</strong>
+            </div>
+          </div>
+
+          <div *ngIf="event.disputeReason">
+            <span>Dispute Reason:</span>
+            {{ event.disputeReason }}
+          </div>
+
+          <div *ngIf="event.reviewNote">
+            <span>Review Note:</span>
+            {{ event.reviewNote }}
+          </div>
+        </article>
+      </div>
+    </section>
+  </ng-container>
+</div>

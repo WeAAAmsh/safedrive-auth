@@ -1,0 +1,106 @@
+<div class="coaching-container">
+  <button class="back-button" (click)="goBack()">← Back to Dashboard</button>
+
+  <h2>Coaching Session Details</h2>
+
+  <div *ngIf="isLoading" class="message">Loading coaching session details...</div>
+
+  <div *ngIf="errorMessage && !isLoading" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <ng-container *ngIf="session && !isLoading">
+    <section class="details-card">
+      <h3>General Information</h3>
+
+      <div class="details-grid">
+        <div>
+          <span>Session ID</span>
+          <strong>{{ session.id }}</strong>
+        </div>
+
+        <div>
+          <span>Driver</span>
+          <strong>{{ session.driverName }}</strong>
+        </div>
+
+        <div>
+          <span>Driver ID</span>
+          <strong>{{ session.driverId }}</strong>
+        </div>
+
+        <div>
+          <span>Manager</span>
+          <strong>{{ session.managerName }}</strong>
+        </div>
+
+        <div>
+          <span>Manager ID</span>
+          <strong>{{ session.managerId }}</strong>
+        </div>
+
+        <div>
+          <span>Scheduled At</span>
+          <strong>{{ session.scheduledAt | date: 'medium' }}</strong>
+        </div>
+
+        <div>
+          <span>Topic</span>
+          <strong>{{ session.topic }}</strong>
+        </div>
+
+        <div>
+          <span>Status</span>
+          <strong>{{ getStatus(session.status) }}</strong>
+        </div>
+      </div>
+
+      <div class="notes-section">
+        <span>Notes</span>
+        <p>{{ session.notes || 'No notes available.' }}</p>
+      </div>
+    </section>
+
+    <section class="details-card">
+      <h3>Linked Driving Events</h3>
+
+      <p *ngIf="session.linkedEvents.length === 0">No driving events linked to this session.</p>
+
+      <div class="events-list">
+        <article class="event-card" *ngFor="let event of session.linkedEvents">
+          <div class="event-header">
+            <h4>{{ getEventType(event.type) }}</h4>
+            <span>{{ getSeverity(event.severity) }}</span>
+          </div>
+
+          <div class="event-grid">
+            <div>
+              <span>Event ID</span>
+              <strong>{{ event.eventId }}</strong>
+            </div>
+
+            <div>
+              <span>Trip ID</span>
+              <strong>{{ event.tripId }}</strong>
+            </div>
+
+            <div>
+              <span>Speed</span>
+              <strong>{{ event.speedKmh }} km/h</strong>
+            </div>
+
+            <div>
+              <span>Occurred At</span>
+              <strong>{{ event.occurredAt | date: 'medium' }}</strong>
+            </div>
+
+            <div>
+              <span>Review Status</span>
+              <strong>{{ event.reviewStatus }}</strong>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </ng-container>
+</div>

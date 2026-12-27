@@ -1,0 +1,137 @@
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 25px;
+  background-color: #1e293b;
+  color: white;
+}
+
+.header h2 {
+  margin: 0;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+/* Notification Container */
+.notification-container {
+  position: relative;
+}
+
+/* Notification Bell */
+.notification-button {
+  position: relative;
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 23px;
+  cursor: pointer;
+  padding: 5px;
+}
+
+/* Unread Count Badge */
+.notification-badge {
+  position: absolute;
+  top: -5px;
+  right: -8px;
+  background-color: #ef4444;
+  color: white;
+  font-size: 11px;
+  font-weight: bold;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Notifications Dropdown */
+.notification-dropdown {
+  position: absolute;
+  top: 40px;
+  right: 0;
+  width: 350px;
+  max-height: 450px;
+  overflow-y: auto;
+  background-color: white;
+  color: #1e293b;
+  border-radius: 8px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  z-index: 1000;
+}
+
+/* Dropdown Header */
+.notification-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.notification-header h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+/* Mark All Button */
+.mark-all-button,
+.mark-read-button {
+  border: none;
+  background: none;
+  color: #2563eb;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+/* Notification Item */
+.notification-item {
+  padding: 15px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.notification-item.unread {
+  background-color: #eff6ff;
+}
+
+.notification-content {
+  flex: 1;
+}
+
+.notification-content strong {
+  font-size: 14px;
+}
+
+.notification-content p {
+  margin: 6px 0;
+  font-size: 13px;
+  color: #475569;
+}
+
+.notification-content small {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.notification-message {
+  padding: 20px;
+  text-align: center;
+  color: #64748b;
+  font-size: 13px;
+}
+.notification-content.clickable {
+  cursor: pointer;
+}
+
+.notification-content.clickable:hover {
+  opacity: 0.8;
+}

@@ -1,0 +1,49 @@
+<h1>Vehicles</h1>
+
+<p>Here you can view all vehicles.</p>
+
+@if (loading) {
+  <p>Loading vehicles...</p>
+}
+
+@if (errorMessage) {
+  <p>{{ errorMessage }}</p>
+}
+
+@if (!loading && !errorMessage) {
+  @if (vehicles.length > 0) {
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Plate Number</th>
+          <th>Model</th>
+          <th>Type</th>
+          <th>Year</th>
+          <th>Photo</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (vehicle of vehicles; track vehicle.id) {
+          <tr>
+            <td>{{ vehicle.id }}</td>
+            <td>{{ vehicle.plateNumber }}</td>
+            <td>{{ vehicle.model }}</td>
+            <td>{{ vehicle.type }}</td>
+            <td>{{ vehicle.year }}</td>
+            <td>
+              @if (vehicle.photoUrl) {
+                <img [src]="vehicle.photoUrl" alt="Vehicle photo" width="80" />
+              } @else {
+                No photo
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <p>No vehicles found.</p>
+  }
+}
