@@ -1,53 +1,65 @@
-<div class="live-header">
-  <h1>Live Monitoring</h1>
-
-  <div class="live-actions">
-    <span class="status" [class]="'status ' + status().toLowerCase()">{{ status() }}</span>
-    <button type="button" class="clear-button" (click)="clear()">Clear</button>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1">Live Monitoring</h1>
+    <p class="text-body-secondary mb-0">
+      New driving events appear here instantly, without refreshing the page.
+    </p>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <span class="badge fs-6" [class]="statusClass()">{{ status() }}</span>
+    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="clear()">Clear</button>
   </div>
 </div>
 
-<p class="hint">New driving events appear here instantly, without refreshing the page.</p>
-
 @if (status() === 'Disconnected') {
-  <div class="notice">
+  <div class="alert alert-danger">
     Not connected. Make sure you are logged in as Admin or Safety Manager and the API is running.
   </div>
 }
 
-@if (events().length === 0) {
-  <div class="empty">Waiting for new events...</div>
-} @else {
-  <div class="table-wrapper">
-    <table>
-      <thead>
-        <tr>
-          <th>Time</th>
-          <th>Driver</th>
-          <th>Type</th>
-          <th>Severity</th>
-          <th>Speed</th>
-          <th>Trip</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (event of events(); track event.eventId) {
-          <tr [class.high]="event.isHighSeverity">
-            <td>{{ event.occurredAt | date: 'mediumTime' }}</td>
-            <td>{{ event.driverName }}</td>
-            <td>{{ event.type }}</td>
-            <td>
-              <span class="severity" [class]="'severity ' + event.severity.toLowerCase()">
-                {{ event.severity }}
-              </span>
-            </td>
-            <td>{{ event.speedKmh }} km/h</td>
-            <td>
-              <a [routerLink]="['/trips', event.tripId]">#{{ event.tripId }}</a>
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
+<div class="card mb-3">
+  <div class="card-body p-2">
+    <div #mapContainer class="live-map"></div>
   </div>
-}
+</div>
+
+<div class="card">
+  <div class="card-body">
+    @if (events().length === 0) {
+      <div class="text-body-secondary">Waiting for new events...</div>
+    } @else {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Driver</th>
+              <th>Type</th>
+              <th>Severity</th>
+              <th>Speed</th>
+              <th>Trip</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (event of events(); track event.eventId) {
+              <tr [class.table-danger]="event.isHighSeverity">
+                <td>{{ event.occurredAt | date: 'mediumTime' }}</td>
+                <td>{{ event.driverName }}</td>
+                <td>{{ event.type }}</td>
+                <td>
+                  <span class="badge" [class]="severityClass(event.severity)">
+                    {{ event.severity }}
+                  </span>
+                </td>
+                <td>{{ event.speedKmh }} km/h</td>
+                <td>
+                  <a [routerLink]="['/admin/trips', event.tripId]">#{{ event.tripId }}</a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>
