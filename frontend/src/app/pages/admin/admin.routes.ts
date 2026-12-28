@@ -10,6 +10,10 @@ export const ADMIN_ROUTES: Routes = [
     loadComponent: () => import('../live-monitoring/live-monitoring').then((m) => m.LiveMonitoring),
   },
   {
+    path: 'reports',
+    loadComponent: () => import('../reports/reports').then((m) => m.Reports),
+  },
+  {
     path: 'trips/:id',
     loadComponent: () => import('../trip-details/trip-details').then((m) => m.TripDetailsComponent),
   },

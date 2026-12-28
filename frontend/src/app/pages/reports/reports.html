@@ -1,0 +1,103 @@
+<h1 class="h3 mb-3">Reports</h1>
+
+<div class="card">
+  <div class="card-header">
+    <h5 class="card-title mb-0">Driver scorecards</h5>
+  </div>
+
+  <div class="card-body">
+    <form class="row g-3 align-items-end" (ngSubmit)="load()">
+      <div class="col-md-3">
+        <label class="form-label" for="from">From</label>
+        <input id="from" name="from" type="date" class="form-control" [(ngModel)]="from" required />
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label" for="to">To</label>
+        <input id="to" name="to" type="date" class="form-control" [(ngModel)]="to" required />
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label" for="driverId">Driver ID (optional)</label>
+        <input
+          id="driverId"
+          name="driverId"
+          type="number"
+          min="1"
+          class="form-control"
+          [(ngModel)]="driverId"
+        />
+      </div>
+
+      <div class="col-md-4 d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary" [disabled]="loading()">Show</button>
+        <button
+          type="button"
+          class="btn btn-success"
+          (click)="exportExcel()"
+          [disabled]="exporting()"
+        >
+          Export Excel
+        </button>
+        <button type="button" class="btn btn-danger" (click)="exportPdf()" [disabled]="exporting()">
+          Export PDF
+        </button>
+      </div>
+    </form>
+
+    @if (errorMessage()) {
+      <div class="alert alert-danger mt-3 mb-0">{{ errorMessage() }}</div>
+    }
+  </div>
+</div>
+
+@if (loading()) {
+  <p class="mt-3">Loading scorecards...</p>
+} @else if (searched()) {
+  <div class="card mt-3">
+    @if (rows().length === 0) {
+      <div class="card-body">No drivers found for this selection.</div>
+    } @else {
+      <div class="table-responsive">
+        <table class="table table-hover my-0">
+          <thead>
+            <tr>
+              <th>Driver</th>
+              <th>Trips</th>
+              <th>Distance (km)</th>
+              <th>Score</th>
+              <th>Risk</th>
+              <th>Speeding</th>
+              <th>Braking</th>
+              <th>Accel.</th>
+              <th>Turn</th>
+              <th>Phone</th>
+              <th>Coaching</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.driverId) {
+              <tr>
+                <td>{{ row.driverName }}</td>
+                <td>{{ row.trips }}</td>
+                <td>{{ row.distanceKm }}</td>
+                <td>{{ row.score ?? 'No data' }}</td>
+                <td>
+                  <span class="badge" [class]="'badge ' + riskClass(row.riskLevel)">{{
+                    row.riskLevel
+                  }}</span>
+                </td>
+                <td>{{ row.speeding }}</td>
+                <td>{{ row.harshBraking }}</td>
+                <td>{{ row.harshAcceleration }}</td>
+                <td>{{ row.sharpTurn }}</td>
+                <td>{{ row.phoneUse }}</td>
+                <td>{{ row.coachingSessions }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+}
