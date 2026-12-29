@@ -6,7 +6,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   const token = authService.getToken();
 
-  const isApiRequest = req.url.startsWith('http://localhost:5031/api/');
+  const isApiRequest = req.url.startsWith('https://localhost:7143/api/');
 
   if (!token || !isApiRequest || req.url.endsWith('/login')) {
     return next(req);

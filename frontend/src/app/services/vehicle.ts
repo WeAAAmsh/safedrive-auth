@@ -10,7 +10,7 @@ import { VehicleDto, PagedResponse } from '../models/vehicle.model';
 export class Vehicle {
   private http = inject(HttpClient);
 
-  private apiUrl = 'http://localhost:5031/api/Vehicles';
+  private apiUrl = 'https://localhost:7143/api/Vehicles';
 
   getVehicles(): Observable<PagedResponse<VehicleDto>> {
     return this.http.get<PagedResponse<VehicleDto>>(this.apiUrl, {

@@ -35,7 +35,7 @@ export interface TripDetails {
 export class TripDetailsService {
   private http = inject(HttpClient);
 
-  private apiUrl = 'http://localhost:5031/api/Trips';
+  private apiUrl = 'https://localhost:7143/api/Trips';
 
   getTripDetails(id: number): Observable<TripDetails> {
     return this.http.get<TripDetails>(`${this.apiUrl}/${id}`);

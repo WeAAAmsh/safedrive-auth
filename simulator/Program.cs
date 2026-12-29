@@ -1,8 +1,8 @@
-﻿using System.Net.Http.Headers;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 
-const string ApiUrl = "http://localhost:5031";
+const string ApiUrl = "https://localhost:7143";
 const string Email = "driver1@safedrive.com";   // demo driver from the seed data
 const string Password = "Driver@123";
 

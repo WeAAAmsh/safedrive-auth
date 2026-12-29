@@ -20,7 +20,7 @@ export class LiveMonitoringService {
     }
 
     this.connection = new HubConnectionBuilder()
-      .withUrl('http://localhost:5031/hubs/monitoring', {
+      .withUrl('https://localhost:7143/hubs/monitoring', {
         // The JWT travels in the query string (WebSocket cannot send headers)
         accessTokenFactory: () => this.authService.getToken() ?? '',
       })

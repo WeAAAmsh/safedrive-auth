@@ -7,7 +7,7 @@ import { DriverScorecardRow } from '../models/scorecard.model';
 export class ReportsService {
   private http = inject(HttpClient);
 
-  private apiUrl = 'http://localhost:5031/api/Reports/scorecards';
+  private apiUrl = 'https://localhost:7143/api/Reports/scorecards';
 
   getScorecards(
     from: string,

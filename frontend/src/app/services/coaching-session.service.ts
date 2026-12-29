@@ -9,7 +9,7 @@ import { CoachingSession } from '../models/coaching-session.model';
 export class CoachingSessionService {
   private http = inject(HttpClient);
 
-  private apiUrl = 'http://localhost:5031/api/CoachingSessions';
+  private apiUrl = 'https://localhost:7143/api/CoachingSessions';
 
   getCoachingSession(id: number): Observable<CoachingSession> {
     return this.http.get<CoachingSession>(`${this.apiUrl}/${id}`);

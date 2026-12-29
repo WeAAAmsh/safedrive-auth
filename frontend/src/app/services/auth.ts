@@ -11,7 +11,7 @@ import { LoginResponse, LoginUser } from '../models/auth.model';
 export class AuthService {
   private http = inject(HttpClient);
 
-  private apiUrl = 'http://localhost:5031/api/Users';
+  private apiUrl = 'https://localhost:7143/api/Users';
 
   // Login
   login(credentials: LoginRequest): Observable<LoginResponse> {

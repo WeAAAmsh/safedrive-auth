@@ -19,7 +19,7 @@ export class NotificationService {
   private http = inject(HttpClient);
   //- HttpClient: A built-in Angular service for handling HTTP requests. - inject(): An Angular method used to obtain an instance of a service or dependency. - private: Indicates that the `http` variable is accessible only within this class.
 
-  private apiUrl = 'http://localhost:5031/api/Notifications';
+  private apiUrl = 'https://localhost:7143/api/Notifications';
   // Get all notifications
   getNotifications(unreadOnly: boolean = false): Observable<Notification[]> {
     return this.http.get<Notification[]>(this.apiUrl, {

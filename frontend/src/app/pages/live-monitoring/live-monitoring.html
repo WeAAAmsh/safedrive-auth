@@ -26,9 +26,9 @@
     </div>
 
     <div class="d-flex align-items-center gap-2">
-      @if (simulationRunning) {
+      @if (simulationRunning()) {
         <span class="badge bg-success">Running</span>
-      } @else if (simulationStarting) {
+      } @else if (simulationStarting()) {
         <span class="badge bg-warning text-dark">Starting...</span>
       } @else {
         <span class="badge bg-secondary">Idle</span>
@@ -38,11 +38,11 @@
         type="button"
         class="btn btn-primary"
         (click)="startSimulation()"
-        [disabled]="simulationStarting || simulationRunning"
+        [disabled]="simulationStarting() || simulationRunning()"
       >
-        @if (simulationStarting) {
+        @if (simulationStarting()) {
           Starting...
-        } @else if (simulationRunning) {
+        } @else if (simulationRunning()) {
           Simulation Running
         } @else {
           Start Simulation
@@ -51,9 +51,9 @@
     </div>
   </div>
 
-  @if (simulationError) {
+  @if (simulationError()) {
     <div class="alert alert-danger mx-3 mb-3">
-      {{ simulationError }}
+      {{ simulationError() }}
     </div>
   }
 </div>

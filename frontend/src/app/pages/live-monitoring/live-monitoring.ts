@@ -7,6 +7,7 @@ import {
   ViewChild,
   effect,
   inject,
+  signal,
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -32,9 +33,9 @@ export class LiveMonitoring implements OnInit, AfterViewInit, OnDestroy {
   events = this.live.events;
   status = this.live.status;
 
-  simulationStarting = false;
-  simulationRunning = false;
-  simulationError = '';
+  simulationStarting = signal(false);
+  simulationRunning = signal(false);
+  simulationError = signal('');
 
   private simulationMonitor?: Subscription;
 
@@ -71,32 +72,33 @@ export class LiveMonitoring implements OnInit, AfterViewInit, OnDestroy {
   }
 
   startSimulation(): void {
-    if (this.simulationStarting || this.simulationRunning) {
+    if (this.simulationStarting() || this.simulationRunning()) {
       return;
     }
 
-    this.simulationStarting = true;
-    this.simulationError = '';
+    this.simulationStarting.set(true);
+    this.simulationError.set('');
 
     this.simulator
       .start('risky', 5)
       .pipe(
         finalize(() => {
-          this.simulationStarting = false;
+          this.simulationStarting.set(false);
         }),
       )
       .subscribe({
         next: () => {
-          this.simulationRunning = true;
+          this.simulationRunning.set(true);
           this.monitorSimulation();
         },
         error: (error) => {
           console.error('Failed to start simulation:', error);
 
-          this.simulationError =
+          this.simulationError.set(
             error.status === 409
               ? 'A simulation is already running.'
-              : 'Could not start the simulation. Make sure the simulator server is running.';
+              : 'Could not start the simulation. Make sure the simulator server is running.',
+          );
         },
       });
   }
@@ -105,7 +107,7 @@ export class LiveMonitoring implements OnInit, AfterViewInit, OnDestroy {
     this.simulator.getStatus().subscribe({
       next: (result) => {
         if (result.running) {
-          this.simulationRunning = true;
+          this.simulationRunning.set(true);
           this.monitorSimulation();
         }
       },
@@ -123,13 +125,19 @@ export class LiveMonitoring implements OnInit, AfterViewInit, OnDestroy {
         switchMap(() => this.simulator.getStatus()),
         takeWhile((result) => result.running, true),
         finalize(() => {
-          this.simulationRunning = false;
+          this.simulationRunning.set(false);
         }),
       )
       .subscribe({
+        next: (result) => {
+          if (!result.running) {
+            this.simulationRunning.set(false);
+          }
+        },
         error: (error) => {
           console.error('Could not monitor simulation:', error);
-          this.simulationError = 'Could not retrieve simulation status.';
+          this.simulationRunning.set(false);
+          this.simulationError.set('Could not retrieve simulation status.');
         },
       });
   }
