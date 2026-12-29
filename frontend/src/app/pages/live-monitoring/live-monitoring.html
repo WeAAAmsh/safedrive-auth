@@ -17,12 +17,55 @@
   </div>
 }
 
+<!-- Driving Simulator -->
+<div class="card mb-3">
+  <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+      <h2 class="h5 mb-1">Driving Simulator</h2>
+      <p class="text-body-secondary mb-0">Generate synthetic driving events for local testing.</p>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+      @if (simulationRunning) {
+        <span class="badge bg-success">Running</span>
+      } @else if (simulationStarting) {
+        <span class="badge bg-warning text-dark">Starting...</span>
+      } @else {
+        <span class="badge bg-secondary">Idle</span>
+      }
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="startSimulation()"
+        [disabled]="simulationStarting || simulationRunning"
+      >
+        @if (simulationStarting) {
+          Starting...
+        } @else if (simulationRunning) {
+          Simulation Running
+        } @else {
+          Start Simulation
+        }
+      </button>
+    </div>
+  </div>
+
+  @if (simulationError) {
+    <div class="alert alert-danger mx-3 mb-3">
+      {{ simulationError }}
+    </div>
+  }
+</div>
+
+<!-- Map -->
 <div class="card mb-3">
   <div class="card-body p-2">
     <div #mapContainer class="live-map"></div>
   </div>
 </div>
 
+<!-- Events Table -->
 <div class="card">
   <div class="card-body">
     @if (events().length === 0) {

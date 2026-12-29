@@ -10,8 +10,11 @@ import {
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { finalize, Subscription, switchMap, takeWhile, timer } from 'rxjs';
 import * as L from 'leaflet';
+
 import { LiveMonitoringService } from '../../services/live-monitoring.service';
+import { SimulatorService } from '../../services/simulator.service';
 import { LiveEvent } from '../../models/live-event.model';
 
 @Component({
@@ -22,17 +25,23 @@ import { LiveEvent } from '../../models/live-event.model';
 })
 export class LiveMonitoring implements OnInit, AfterViewInit, OnDestroy {
   private live = inject(LiveMonitoringService);
+  private simulator = inject(SimulatorService);
 
   @ViewChild('mapContainer') mapContainer!: ElementRef<HTMLDivElement>;
 
   events = this.live.events;
   status = this.live.status;
 
+  simulationStarting = false;
+  simulationRunning = false;
+  simulationError = '';
+
+  private simulationMonitor?: Subscription;
+
   private map?: L.Map;
   private markers = L.layerGroup();
 
   constructor() {
-    // Redraw the map markers every time the events list changes
     effect(() => {
       this.drawMarkers(this.events());
     });
@@ -40,24 +49,89 @@ export class LiveMonitoring implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnInit(): void {
     this.live.start();
+    this.checkSimulationStatus();
   }
 
   ngAfterViewInit(): void {
-    // Create the map (centered on Amman) with OpenStreetMap tiles
     this.map = L.map(this.mapContainer.nativeElement).setView([31.9539, 35.9106], 11);
+
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; OpenStreetMap contributors',
     }).addTo(this.map);
-    this.markers.addTo(this.map);
 
-    // Show events that already arrived before the map was ready
+    this.markers.addTo(this.map);
     this.drawMarkers(this.events());
   }
 
   ngOnDestroy(): void {
+    this.simulationMonitor?.unsubscribe();
     this.live.stop();
     this.map?.remove();
+  }
+
+  startSimulation(): void {
+    if (this.simulationStarting || this.simulationRunning) {
+      return;
+    }
+
+    this.simulationStarting = true;
+    this.simulationError = '';
+
+    this.simulator
+      .start('risky', 5)
+      .pipe(
+        finalize(() => {
+          this.simulationStarting = false;
+        }),
+      )
+      .subscribe({
+        next: () => {
+          this.simulationRunning = true;
+          this.monitorSimulation();
+        },
+        error: (error) => {
+          console.error('Failed to start simulation:', error);
+
+          this.simulationError =
+            error.status === 409
+              ? 'A simulation is already running.'
+              : 'Could not start the simulation. Make sure the simulator server is running.';
+        },
+      });
+  }
+
+  private checkSimulationStatus(): void {
+    this.simulator.getStatus().subscribe({
+      next: (result) => {
+        if (result.running) {
+          this.simulationRunning = true;
+          this.monitorSimulation();
+        }
+      },
+      error: (error) => {
+        console.error('Could not check simulator status:', error);
+      },
+    });
+  }
+
+  private monitorSimulation(): void {
+    this.simulationMonitor?.unsubscribe();
+
+    this.simulationMonitor = timer(0, 1000)
+      .pipe(
+        switchMap(() => this.simulator.getStatus()),
+        takeWhile((result) => result.running, true),
+        finalize(() => {
+          this.simulationRunning = false;
+        }),
+      )
+      .subscribe({
+        error: (error) => {
+          console.error('Could not monitor simulation:', error);
+          this.simulationError = 'Could not retrieve simulation status.';
+        },
+      });
   }
 
   clear(): void {
@@ -98,11 +172,13 @@ export class LiveMonitoring implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private drawMarkers(events: LiveEvent[]): void {
-    if (!this.map) return; // map is not ready yet
+    if (!this.map) return;
 
     this.markers.clearLayers();
+
     for (const e of events) {
       const color = this.colorFor(e.severity);
+
       const marker = L.circleMarker([e.latitude, e.longitude], {
         radius: e.isHighSeverity ? 10 : 7,
         color,
@@ -112,8 +188,8 @@ export class LiveMonitoring implements OnInit, AfterViewInit, OnDestroy {
 
       const popup = document.createElement('div');
       popup.textContent = `${e.driverName} - ${e.type} (${e.severity}) - ${e.speedKmh} km/h`;
-      marker.bindPopup(popup);
 
+      marker.bindPopup(popup);
       marker.addTo(this.markers);
     }
   }
