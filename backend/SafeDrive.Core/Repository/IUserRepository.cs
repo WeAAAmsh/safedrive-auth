@@ -10,6 +10,7 @@ namespace SafeDrive.Core.Repository
         //User? == null this => when email notFound 
         Task<User?> GetByEmail(string email);
         Task<bool> RoleExistsAsync(int roleId);
+        Task<bool> LicenceNumberExists(string licenceNumber);
 
         //Update password after first login
         Task<User?> GetByIdAsync(int id);

@@ -8,6 +8,7 @@ namespace SafeDrive.Api.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[Authorize]
 [Authorize(Roles = "Admin,SafetyManager,Driver")]
 public class ReportsController(IScorecardService scorecardService) : ControllerBase
 {

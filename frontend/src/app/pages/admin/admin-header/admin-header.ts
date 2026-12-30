@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, effect, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
@@ -8,10 +9,20 @@ import { Notification } from '../../../models/notification.model';
 
 @Component({
   imports: [DatePipe],
+=======
+import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Authentication } from '../../../Core/services/authentication';
+import { Users } from '../../../Core/services/users';
+
+@Component({
+  imports: [RouterLink],
+>>>>>>> main
   selector: 'app-admin-header',
   styleUrl: './admin-header.css',
   templateUrl: './admin-header.html',
 })
+<<<<<<< HEAD
 export class AdminHeader implements OnInit, OnDestroy {
   private notificationService = inject(NotificationService);
   private liveMonitoring = inject(LiveMonitoringService);
@@ -119,3 +130,16 @@ export class AdminHeader implements OnInit, OnDestroy {
     });
   }
 }
+=======
+export class AdminHeader {
+  private auth = inject(Authentication);
+  users = inject(Users);
+  menuOpen = signal(false);
+
+  user = computed(() => this.auth.currentSession()?.user);
+
+  logout() {
+    this.auth.logout();
+  }
+}
+>>>>>>> main

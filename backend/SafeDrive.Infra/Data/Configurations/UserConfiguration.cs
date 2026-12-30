@@ -17,6 +17,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.PasswordHash).IsRequired();
         builder.Property(u => u.PhotoUrl).HasMaxLength(500);
         builder.Property(u => u.LicenceNumber).HasMaxLength(50);
+        builder.HasIndex(u => u.LicenceNumber).IsUnique();
         builder.Property(u => u.CurrentScore).HasPrecision(5, 2);
         builder.Property(u => u.RiskLevel).HasConversion<string>().HasMaxLength(20);
 

@@ -1,0 +1,72 @@
+<h1 class="h3 mb-3">Create Account</h1>
+
+<div class="row">
+  <div class="col-12 col-xl-8">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="card-title mb-0">New user</h5>
+      </div>
+      <div class="card-body">
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <div class="row">
+            <div class="mb-3 col-md-6">
+              <label class="form-label" for="fullName">Full name</label>
+              <input id="fullName" type="text" class="form-control" formControlName="fullName">
+              @if (form.controls.fullName.touched && form.controls.fullName.invalid) {
+                <small class="text-danger">Full name is required</small>
+              }
+            </div>
+
+            <div class="mb-3 col-md-6">
+              <label class="form-label" for="email">Email</label>
+              <input appEnglishOnly id="email" type="email" class="form-control" formControlName="email">
+              @if (form.controls.email.touched && form.controls.email.invalid) {
+                <small class="text-danger">Please enter a valid email</small>
+              }
+            </div>
+
+            <div class="mb-3 col-md-6">
+              <label class="form-label" for="phoneNumber">Phone number</label>
+              <input id="phoneNumber" type="tel" class="form-control" formControlName="phoneNumber">
+              @if (form.controls.phoneNumber.touched && form.controls.phoneNumber.invalid) {
+                <small class="text-danger">Phone number is required</small>
+              }
+            </div>
+
+            <div class="mb-3 col-md-6">
+              <label class="form-label" for="roleId">Role</label>
+              <select id="roleId" class="form-select" formControlName="roleId">
+                @for (role of roles; track role.id) {
+                  <option [ngValue]="role.id">{{ role.name }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="mb-3 col-md-6">
+              <label class="form-label" for="password">Temporary password</label>
+              <input id="password" type="password" class="form-control" formControlName="password"
+                     autocomplete="new-password">
+              @if (form.controls.password.touched && form.controls.password.invalid) {
+                <small class="text-danger">At least 8 characters with an uppercase letter, a lowercase letter, a number and a symbol (e.g. @ # &amp;)</small>
+              }
+            </div>
+
+            @if (form.controls.roleId.value === driverRoleId) {
+              <div class="mb-3 col-md-6">
+                <label class="form-label" for="licenceNumber">Licence number</label>
+                <input id="licenceNumber" type="text" class="form-control" formControlName="licenceNumber">
+              </div>
+            }
+          </div>
+
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            @if (saving()) {
+              <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            }
+            Create account
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

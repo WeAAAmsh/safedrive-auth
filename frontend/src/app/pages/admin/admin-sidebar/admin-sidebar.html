@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <nav
   id="sidebar"
   class="sidebar js-sidebar offcanvas-lg offcanvas-start"
@@ -165,3 +166,44 @@
     </div>
   </div>
 </nav>
+=======
+<nav id="sidebar" class="sidebar js-sidebar offcanvas-lg offcanvas-start" tabindex="-1" aria-label="Sidebar">
+	<div class="sidebar-content js-simplebar">
+
+		<a class="sidebar-link" routerLink="/admin">
+			<span class="align-middle m-4">
+				<h3>Dashboard</h3>
+			</span>
+		</a>
+
+		<ul class="sidebar-nav">
+
+			<li class="sidebar-item" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+				<a class="sidebar-link" routerLink="/admin">
+					<i class="align-middle" data-lucide="sliders-vertical"></i> <span class="align-middle">Analytics</span>
+				</a>
+			</li>
+			<li class="sidebar-item" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+				<a class="sidebar-link" routerLink="/admin/users">
+					<i class="align-middle" data-lucide="users"></i> <span class="align-middle">Users</span>
+				</a>
+			</li>
+
+			<li class="sidebar-item" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+				<a class="sidebar-link" routerLink="/admin/users/create">
+					<i class="align-middle" data-lucide="user-plus"></i> <span class="align-middle">Create
+						Account</span>
+				</a>
+			</li>
+
+			<li class="sidebar-item" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+				<a class="sidebar-link" routerLink="/admin/profile">
+					<i class="align-middle" data-lucide="user"></i> <span class="align-middle">Profile</span>
+				</a>
+			</li>
+
+		</ul>
+
+	</div>
+</nav>
+>>>>>>> main
