@@ -4,8 +4,8 @@ import { Router } from '@angular/router';
 import { jwtDecode } from 'jwt-decode';
 import { tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ChangePasswordRequest, LoginResponse, LoginRequest } from '../../Models/LoginDto';
-import { UserResponseDto } from '../../Models/UserDto';
+import { ChangePasswordRequest, LoginResponse, LoginRequest } from '../../models/LoginDto';
+import { UserResponseDto } from '../../models/UserDto';
 
 const ROLE_CLAIM = 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role';
 

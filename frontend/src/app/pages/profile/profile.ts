@@ -7,7 +7,7 @@ import { Authentication } from '../../Core/services/authentication';
 import { TemplateStyleService } from '../../Core/services/template-style';
 import { Users } from '../../Core/services/users';
 import { ToastService } from '../../Core/services/toast-service';
-import { UserResponseDto } from '../../Models/UserDto';
+import { UserResponseDto } from '../../models/UserDto';
 
 @Component({
   imports: [ReactiveFormsModule, RouterLink, DatePipe],

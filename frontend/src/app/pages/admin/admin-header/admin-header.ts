@@ -1,24 +1,39 @@
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, effect, inject } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  OnDestroy,
+  OnInit,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Subscription, catchError, exhaustMap, of, timer } from 'rxjs';
+import { Authentication } from '../../../Core/services/authentication';
+import { Users } from '../../../Core/services/users';
 import { NotificationService } from '../../../services/notification';
 import { LiveMonitoringService } from '../../../services/live-monitoring.service';
 import { Notification } from '../../../models/notification.model';
 
 @Component({
-  imports: [DatePipe],
-
+  imports: [DatePipe, RouterLink],
   selector: 'app-admin-header',
   styleUrl: './admin-header.css',
   templateUrl: './admin-header.html',
 })
 export class AdminHeader implements OnInit, OnDestroy {
+  private auth = inject(Authentication);
+  users = inject(Users);
   private notificationService = inject(NotificationService);
   private liveMonitoring = inject(LiveMonitoringService);
   private cdr = inject(ChangeDetectorRef);
   private router = inject(Router);
   private pollingSubscription?: Subscription;
+
+  menuOpen = signal(false);
+  user = computed(() => this.auth.currentSession()?.user);
 
   notifications: Notification[] = [];
   unreadCount = 0;
@@ -52,6 +67,11 @@ export class AdminHeader implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.pollingSubscription?.unsubscribe();
+  }
+
+  logout(): void {
+    this.menuOpen.set(false);
+    this.auth.logout();
   }
 
   loadUnreadCount(): void {

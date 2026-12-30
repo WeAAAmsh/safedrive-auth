@@ -1,9 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { CreateUserRequest } from '../../Models/UserDto';
-import { UserListItem } from '../../Models/UserDto';
-import { UpdateProfileRequest, UserResponseDto } from '../../Models/UserDto';
+import { CreateUserRequest } from '../../models/UserDto';
+import { UserListItem } from '../../models/UserDto';
+import { UpdateProfileRequest, UserResponseDto } from '../../models/UserDto';
 
 @Service()
 export class Users {

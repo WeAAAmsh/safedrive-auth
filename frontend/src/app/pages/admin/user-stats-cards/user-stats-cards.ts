@@ -1,6 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Users } from '../../../Core/services/users';
-import { UserListItem } from '../../../Models/UserDto';
+import { UserListItem } from '../../../models/UserDto';
 
 @Component({
   selector: 'app-user-stats-cards',

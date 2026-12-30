@@ -6,7 +6,7 @@ import { MatDialog, MatDialogActions, MatDialogClose, MatDialogContent, MatDialo
 import { RouterLink } from '@angular/router';
 import { Users } from '../../../Core/services/users';
 import { ToastService } from '../../../Core/services/toast-service';
-import { UserListItem } from '../../../Models/UserDto';
+import { UserListItem } from '../../../models/UserDto';
 
 @Component({
   imports: [DatePipe, RouterLink, MatButtonModule, MatDialogTitle, MatDialogContent, MatDialogActions, MatDialogClose],
