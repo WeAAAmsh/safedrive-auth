@@ -59,7 +59,7 @@ namespace SafeDrive.Infra.Migrations
 
                     b.HasIndex("ManagerId");
 
-                    b.ToTable("CoachingSessions", (string)null);
+                    b.ToTable("CoachingSessions");
                 });
 
             modelBuilder.Entity("SafeDrive.Core.Entities.CoachingSessionEvent", b =>
@@ -83,7 +83,7 @@ namespace SafeDrive.Infra.Migrations
                     b.HasIndex("CoachingSessionId", "DrivingEventId")
                         .IsUnique();
 
-                    b.ToTable("CoachingSessionEvents", (string)null);
+                    b.ToTable("CoachingSessionEvents");
                 });
 
             modelBuilder.Entity("SafeDrive.Core.Entities.DriverScoreHistory", b =>
@@ -109,7 +109,7 @@ namespace SafeDrive.Infra.Migrations
                     b.HasIndex("DriverId", "Date")
                         .IsUnique();
 
-                    b.ToTable("DriverScoreHistories", (string)null);
+                    b.ToTable("DriverScoreHistories");
                 });
 
             modelBuilder.Entity("SafeDrive.Core.Entities.DrivingEvent", b =>
@@ -168,7 +168,7 @@ namespace SafeDrive.Infra.Migrations
 
                     b.HasIndex("TripId");
 
-                    b.ToTable("DrivingEvents", (string)null);
+                    b.ToTable("DrivingEvents");
                 });
 
             modelBuilder.Entity("SafeDrive.Core.Entities.Notification", b =>
@@ -208,7 +208,38 @@ namespace SafeDrive.Infra.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Notifications", (string)null);
+                    b.ToTable("Notifications");
+                });
+
+            modelBuilder.Entity("SafeDrive.Core.Entities.PasswordResetToken", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UsedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("PasswordResetTokens");
                 });
 
             modelBuilder.Entity("SafeDrive.Core.Entities.Role", b =>
@@ -229,7 +260,7 @@ namespace SafeDrive.Infra.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Roles", (string)null);
+                    b.ToTable("Roles");
                 });
 
             modelBuilder.Entity("SafeDrive.Core.Entities.ScoreRule", b =>
@@ -256,7 +287,7 @@ namespace SafeDrive.Infra.Migrations
                     b.HasIndex("EventType")
                         .IsUnique();
 
-                    b.ToTable("ScoreRules", (string)null);
+                    b.ToTable("ScoreRules");
                 });
 
             modelBuilder.Entity("SafeDrive.Core.Entities.Trip", b =>
@@ -304,7 +335,7 @@ namespace SafeDrive.Infra.Migrations
                         .IsUnique()
                         .HasFilter("\"Status\" = 'InProgress'");
 
-                    b.ToTable("Trips", (string)null);
+                    b.ToTable("Trips");
                 });
 
             modelBuilder.Entity("SafeDrive.Core.Entities.User", b =>
@@ -370,7 +401,7 @@ namespace SafeDrive.Infra.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users");
                 });
 
             modelBuilder.Entity("SafeDrive.Core.Entities.Vehicle", b =>
@@ -408,7 +439,7 @@ namespace SafeDrive.Infra.Migrations
                     b.HasIndex("PlateNumber")
                         .IsUnique();
 
-                    b.ToTable("Vehicles", (string)null);
+                    b.ToTable("Vehicles");
                 });
 
             modelBuilder.Entity("SafeDrive.Core.Entities.CoachingSession", b =>
@@ -482,6 +513,17 @@ namespace SafeDrive.Infra.Migrations
                 {
                     b.HasOne("SafeDrive.Core.Entities.User", "User")
                         .WithMany("Notifications")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("SafeDrive.Core.Entities.PasswordResetToken", b =>
+                {
+                    b.HasOne("SafeDrive.Core.Entities.User", "User")
+                        .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();

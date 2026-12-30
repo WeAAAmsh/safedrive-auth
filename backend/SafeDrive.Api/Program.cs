@@ -39,6 +39,7 @@ builder.Services.AddScoped<IScoreRuleRepository, ScoreRuleRepository>();
 builder.Services.AddScoped<IDrivingEventRepository, DrivingEventRepository>();
 builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
 builder.Services.AddScoped<ICoachingSessionRepository, CoachingSessionRepository>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 
 // Services & Validators
 builder.Services.AddValidatorsFromAssemblyContaining<CreateUserDtoValidators>();
