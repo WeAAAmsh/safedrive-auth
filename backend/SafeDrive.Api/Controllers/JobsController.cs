@@ -7,6 +7,7 @@ namespace SafeDrive.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 [Authorize(Roles = "Admin")]
 public class JobsController(IBackgroundJobClient backgroundJobs) : ControllerBase
 {

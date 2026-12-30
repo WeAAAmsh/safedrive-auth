@@ -26,6 +26,11 @@ namespace SafeDrive.Infra.Repository
                 .FirstOrDefaultAsync(u => u.Email == email);
         }
 
+        public async Task<bool> LicenceNumberExists(string licenceNumber)
+        {
+            return await db.Users.AnyAsync(u => u.LicenceNumber == licenceNumber);
+        }
+
         public async Task<bool> RoleExistsAsync(int roleId)
         {
             return await db.Roles.AnyAsync(r => r.Id == roleId);

@@ -138,6 +138,7 @@ namespace SafeDrive.Api.Controllers
 
         [Route("GetDrivers")]
         [HttpGet]
+        [Authorize]
         [Authorize(Roles = "Admin,SafetyManager")]
         public async Task<ActionResult<PagedResponseDto<UserListResponseDto>>> GetDrivers([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10,[FromQuery] string? search = null,[FromQuery] RiskLevel? riskLevel = null, [FromQuery] string? sortBy = null, [FromQuery] bool sortDescending = false)
         {

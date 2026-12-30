@@ -1,0 +1,106 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Users</h1>
+  <a class="btn btn-primary" routerLink="/admin/users/create">Create account</a>
+</div>
+
+@if (serverError()) {
+<div class="alert alert-danger p-2">{{ serverError() }}</div>
+}
+
+<div class="input-group mb-3">
+  <input #searchBox type="search" class="form-control" placeholder="Search users..."
+    (keyup.enter)="loadUsers(searchBox.value)">
+  <button type="button" class="btn btn-primary" (click)="loadUsers(searchBox.value)">Search</button>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover my-0">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Role</th>
+          <th>Joined</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of pagedUsers(); track user.id) {
+        <tr>
+          <td>{{ user.fullName }}</td>
+          <td>{{ user.email }}</td>
+          <td>{{ user.phoneNumber }}</td>
+          <td>
+            <select #roleSelect class="form-select form-select-sm" (change)="changeRole(user, roleSelect)">
+              @for (role of roles; track role.id) {
+              <option [value]="role.id" [selected]="role.name === user.roleName">{{ role.name }}</option>
+              }
+            </select>
+          </td>
+          <td>{{ user.joinedAt ? (user.joinedAt | date: 'mediumDate') : '-' }}</td>
+          <td>
+            <span class="badge" [class.bg-success]="user.isActive" [class.bg-danger]="!user.isActive">
+              {{ user.isActive ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+          <td>
+            <button type="button" class="btn btn-sm btn-outline-danger" [disabled]="!user.isActive"
+              (click)="deactivate(user)">
+              Deactivate
+            </button>
+          </td>
+        </tr>
+        } @empty {
+        <tr>
+          <td colspan="7" class="text-center">
+            @if (loading()) {
+              <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading...
+            } @else {
+              No users found
+            }
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div class="d-flex align-items-center gap-2">
+      <label for="pageSize" class="mb-0 small">Show</label>
+      <select #sizeSelect id="pageSize" class="form-select form-select-sm w-auto" (change)="changePageSize(sizeSelect)">
+        <option value="10" [selected]="!showAll()">10</option>
+        <option value="all" [selected]="showAll()">All</option>
+      </select>
+      <span class="small">{{ users().length }} users</span>
+    </div>
+
+    <nav aria-label="Users pages">
+      <ul class="pagination pagination-sm mb-0">
+        <li class="page-item" [class.disabled]="page() === 1">
+          <button type="button" class="page-link" (click)="goToPage(page() - 1)">Previous</button>
+        </li>
+        @for (n of pageNumbers(); track n) {
+        <li class="page-item" [class.active]="n === page()">
+          <button type="button" class="page-link" (click)="goToPage(n)">{{ n }}</button>
+        </li>
+        }
+        <li class="page-item" [class.disabled]="page() === totalPages()">
+          <button type="button" class="page-link" (click)="goToPage(page() + 1)">Next</button>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</div>
+
+<ng-template #confirmDialog>
+  <h2 mat-dialog-title>{{ confirmTitle() }}</h2>
+  <mat-dialog-content>{{ confirmMessage() }}</mat-dialog-content>
+  <mat-dialog-actions>
+    <button matButton [mat-dialog-close]="false">Cancel</button>
+    <button matButton [mat-dialog-close]="true">Confirm</button>
+  </mat-dialog-actions>
+</ng-template>

@@ -27,6 +27,10 @@ namespace SafeDrive.Infra.Service
             if (existingUser is not null)
                 throw new AppExceptions.ConflictException("Email is already registered");
 
+            var licenceNumber = string.IsNullOrWhiteSpace(userDto.LicenceNumber) ? null : userDto.LicenceNumber.Trim().ToUpper();
+            if (licenceNumber is not null && await userRepository.LicenceNumberExists(licenceNumber))
+                throw new AppExceptions.ConflictException("Licence number is already registered");
+
             // check if role exists in DB before saving
             var roleExists = await userRepository.RoleExistsAsync(userDto.RoleId);
             if (!roleExists)
@@ -36,6 +40,7 @@ namespace SafeDrive.Infra.Service
             var user = userDto.ToEntity();
 
             user.Email = StandardizingEmailFormat;
+            user.LicenceNumber = licenceNumber;
             user.PasswordHash = passwordHasher.Hash(userDto.Password);
             user.IsActive = true;
             user.MustChangePassword = true;
@@ -49,10 +54,10 @@ namespace SafeDrive.Infra.Service
                 // return userRes..Dto to user UI
                 return createdUser.ToDto();
             }
-            catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+            catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } pg)
             {
-                // two requests passed the GetByEmail check at the same time; the DB unique index caught the second one
-                throw new AppExceptions.ConflictException("Email is already registered");
+                // two requests passed the checks at the same time; the DB unique index caught the second one
+                throw new AppExceptions.ConflictException(pg.ConstraintName == "IX_Users_LicenceNumber" ? "Licence number is already registered" : "Email is already registered");
             }
            
         }

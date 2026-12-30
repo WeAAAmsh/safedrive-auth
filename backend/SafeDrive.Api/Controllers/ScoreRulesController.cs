@@ -8,6 +8,7 @@ namespace SafeDrive.Api.Controllers
     //Only Admins can view and manage score rules (penalty points and active status).
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     [Authorize(Roles = "Admin")]
     public class ScoreRulesController(IScoreRuleService scoreRuleService) : ControllerBase
     {
