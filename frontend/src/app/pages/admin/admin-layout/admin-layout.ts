@@ -10,6 +10,7 @@ import { TemplateStyleService } from '../../../Core/services/template-style';
   standalone: true,
   imports: [RouterOutlet, AdminSidebar, AdminHeader, AdminFooter],
   templateUrl: './admin-layout.html',
+  styleUrl: './admin-layout.css',
 })
 export class AdminLayout implements OnInit {
   private styleService = inject(TemplateStyleService);

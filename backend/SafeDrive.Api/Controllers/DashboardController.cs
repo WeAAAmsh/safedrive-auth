@@ -8,6 +8,8 @@ namespace SafeDrive.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
+
 public class DashboardController(IDashboardService dashboardService) : ControllerBase
 {
     [HttpGet("kpis")]

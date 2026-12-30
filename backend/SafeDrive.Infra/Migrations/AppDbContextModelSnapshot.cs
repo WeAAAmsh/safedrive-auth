@@ -368,6 +368,9 @@ namespace SafeDrive.Infra.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
+                    b.HasIndex("LicenceNumber")
+                        .IsUnique();
+
                     b.HasIndex("RoleId");
 
                     b.ToTable("Users", (string)null);

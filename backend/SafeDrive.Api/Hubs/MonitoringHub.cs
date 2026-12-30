@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.SignalR;
 namespace SafeDrive.Api.Hubs
 {
     [Authorize(Roles = "Admin,SafetyManager")]
+    [Authorize]
+
     public class MonitoringHub : Hub
     {
         public const string SafetyManagersGroupName = "safety-managers";
