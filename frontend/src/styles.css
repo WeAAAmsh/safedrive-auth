@@ -1,1 +1,83 @@
-/* You can add global styles to this file, and also import other style files */
+html.dark-theme,
+html[data-bs-theme="dark"] {
+  color-scheme: dark;
+}
+
+html.dark-theme body,
+html.dark-theme .wrapper,
+html.dark-theme .main,
+html.dark-theme .content,
+html.dark-theme .portal-content {
+  background-color: #020617 !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark-theme header,
+html.dark-theme header.sd-header,
+html.dark-theme nav.navbar,
+html.dark-theme .navbar,
+html.dark-theme .portal-topbar,
+html.dark-theme .admin-header,
+html.dark-theme footer,
+html.dark-theme .footer,
+html.dark-theme .admin-footer {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: #1e293b !important;
+}
+
+html.dark-theme a:not(.btn):not(.sd-btn),
+html[data-bs-theme="dark"] a:not(.btn):not(.sd-btn) {
+  color: #e2e8f0;
+}
+
+html.dark-theme .nav-link,
+html.dark-theme .navbar-brand,
+html.dark-theme .portal-logo {
+  color: #e2e8f0 !important;
+}
+
+html.dark-theme .portal-topbar .portal-link,
+html[data-bs-theme="dark"] .portal-topbar .portal-link {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+html.dark-theme .sd-nav a.is-active,
+html[data-bs-theme="dark"] .sd-nav a.is-active {
+  background-color: rgba(56, 189, 248, 0.18) !important;
+  color: #7dd3fc !important;
+  border-color: rgba(56, 189, 248, 0.4) !important;
+}
+
+html.dark-theme .card,
+html.dark-theme .auth-card,
+html.dark-theme .portal-hero,
+html.dark-theme .portal-card {
+  background-color: #0f172a !important;
+  color: #f1f5f9 !important;
+  border-color: #1e293b !important;
+}
+
+html.dark-theme .auth-card input,
+html.dark-theme .form-control,
+html.dark-theme input,
+html.dark-theme select,
+html.dark-theme textarea {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+html.dark-theme input::placeholder,
+html.dark-theme textarea::placeholder {
+  color: #94a3b8;
+}
+
+html.dark-theme .table,
+html.dark-theme .table th,
+html.dark-theme .table td {
+  color: #e2e8f0 !important;
+  border-color: #1e293b !important;
+}

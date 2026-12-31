@@ -1,9 +1,15 @@
-import { Component } from '@angular/core';
+﻿import { Component, inject } from "@angular/core";
+import { RouterLink } from "@angular/router";
+import { ThemeService } from "../../Core/services/theme.service";
 
 @Component({
-  imports: [],
-  selector: 'app-home',
-  styleUrl: './home.css',
-  templateUrl: './home.html',
+  selector: "app-home",
+  standalone: true,
+  imports: [RouterLink],
+  templateUrl: "./home.html",
+  styleUrl: "./home.css",
 })
-export class Home {}
+export class Home {
+  readonly themeService = inject(ThemeService);
+  readonly theme = this.themeService.theme;
+}

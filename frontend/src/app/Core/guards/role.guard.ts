@@ -23,5 +23,5 @@ export const roleGuard: CanActivateFn = (route) => {
   }
 
   // توجيه آمن حسب الدور الحالي بدل تركه على شاشة بيضاء أو /admin
-  return router.createUrlTree([currentRole === 'driver' ? '/driver' : '/']);
+  return router.createUrlTree([currentRole === 'driver' ? '/my-home' : '/']);
 };

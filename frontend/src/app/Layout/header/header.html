@@ -6,32 +6,50 @@
     </a>
 
     <nav class="sd-nav">
-      <a routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">
+      <a
+        routerLink="/"
+        routerLinkActive="is-active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
         Home
       </a>
 
       @if (isStaff()) {
-        <a routerLink="/admin" routerLinkActive="is-active">Dashboard</a>
-      }
-
-      @if (isDriver()) {
-        <a routerLink="/driver" routerLinkActive="is-active">My Portal</a>
+      <a routerLink="/admin" routerLinkActive="is-active">Dashboard</a>
+      } @if (isDriver()) {
+      <a routerLink="/my-home" routerLinkActive="is-active">My Portal</a>
       }
     </nav>
 
     <div class="sd-actions">
       @if (auth.isAuthenticated()) {
-        <div class="sd-user-pill">
-          <span class="sd-user-name">{{ auth.user()?.fullName || auth.user()?.email }}</span>
-          <span class="sd-role-badge" [attr.data-role]="roleKey()">
-            {{ roleLabel() }}
-          </span>
-        </div>
-        <button type="button" class="sd-btn-logout" (click)="logout()">Logout</button>
+      <div class="sd-user-pill">
+        <span class="sd-user-name">
+          {{ auth.user()?.fullName || auth.user()?.email }}
+        </span>
+        <span class="sd-role-badge" [attr.data-role]="roleKey()">
+          {{ roleLabel() }}
+        </span>
+      </div>
+      <button
+        type="button"
+        class="btn btn-sm btn-outline-danger"
+        (click)="auth.logout()"
+      >
+        Logout
+      </button>
       } @else {
-        <a class="sd-btn-ghost" routerLink="/login">Login</a>
-        <a class="sd-btn-primary" routerLink="/register">Register</a>
+      <a routerLink="/login" class="btn btn-sm btn-outline-primary">Login</a>
+      <a routerLink="/register" class="btn btn-sm btn-primary">Register</a>
       }
+
+      <button
+        type="button"
+        class="btn btn-sm btn-outline-secondary"
+        (click)="themeService.toggle()"
+      >
+        {{ themeService.theme() === 'dark' ? 'Light Mode' : 'Dark Mode' }}
+      </button>
     </div>
   </div>
 </header>

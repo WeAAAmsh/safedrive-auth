@@ -1,0 +1,53 @@
+﻿<div class="wrapper">
+  <div class="main">
+    <header class="portal-topbar">
+      <div class="portal-brand">
+        <span class="portal-logo">SafeDrive</span>
+        <span class="portal-badge">Driver Portal</span>
+      </div>
+
+      <nav class="portal-actions">
+        <button
+          type="button"
+          class="portal-link"
+          (click)="themeService.toggle()"
+        >
+          {{ themeService.theme() === 'dark' ? 'Light' : 'Dark' }}
+        </button>
+        <a routerLink="/" class="portal-link">Homepage</a>
+        <button type="button" class="portal-logout" (click)="auth.logout()">
+          Logout
+        </button>
+      </nav>
+    </header>
+
+    <main class="content portal-content">
+      <div class="container-fluid p-0 portal-container">
+        <section class="portal-hero">
+          <div>
+            <p class="portal-eyebrow">Active Session</p>
+            <h1>Welcome, {{ auth.user()?.fullName || 'Driver' }}</h1>
+            <p class="portal-email">{{ auth.user()?.email }}</p>
+          </div>
+          <span class="role-pill">{{ auth.user()?.role || 'Driver' }}</span>
+        </section>
+
+        <section class="portal-grid">
+          <article class="portal-card">
+            <h3>Account Status</h3>
+            <p>
+              Your driver session is active and protected by role-based access.
+            </p>
+          </article>
+
+          <article class="portal-card">
+            <h3>Quick Navigation</h3>
+            <p>
+              Return to the public landing page or sign out safely when done.
+            </p>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>

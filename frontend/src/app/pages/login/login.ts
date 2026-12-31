@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+﻿import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -8,8 +8,8 @@ import { AuthService } from '../../Core/services/auth.service';
   selector: 'app-login',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
-  styleUrl: '../auth.css',
   templateUrl: './login.html',
+  styleUrl: './login.css',
 })
 export class Login {
   private readonly fb = inject(FormBuilder);
@@ -36,7 +36,7 @@ export class Login {
       next: () => {
         this.loading.set(false);
         const role = (this.auth.user()?.role ?? '').toLowerCase();
-        const defaultRoute = role === 'admin' || role === 'safetymanager' ? '/admin' : '/driver';
+        const defaultRoute = role === 'admin' || role === 'safetymanager' ? '/admin' : '/my-home';
 
         const rawReturnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
         const safeReturnUrl =

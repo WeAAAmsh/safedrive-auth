@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+﻿import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -6,54 +6,10 @@ import { AuthService } from '../../Core/services/auth.service';
 
 @Component({
   selector: 'app-register',
-  styleUrl: '../auth.css',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
-  template: `
-    <div class="auth-card">
-      <h2>Create Account</h2>
-
-      <form [formGroup]="form" (ngSubmit)="onSubmit()">
-        <label>
-          Full Name
-          <input type="text" formControlName="fullName" />
-        </label>
-
-        <label>
-          Email
-          <input type="email" formControlName="email" />
-        </label>
-
-        <label>
-          Phone Number
-          <input type="tel" formControlName="phoneNumber" />
-        </label>
-
-        <label>
-          Password
-          <input type="password" formControlName="password" />
-        </label>
-
-        <label>
-          Confirm Password
-          <input type="password" formControlName="confirmPassword" />
-        </label>
-
-        @if (errorMsg()) {
-          <p class="error">{{ errorMsg() }}</p>
-        }
-        @if (successMsg()) {
-          <p class="success">{{ successMsg() }}</p>
-        }
-
-        <button type="submit" [disabled]="form.invalid || loading()">
-          {{ loading() ? 'Creating...' : 'Register' }}
-        </button>
-      </form>
-
-      <p>Already have an account? <a routerLink="/login">Login</a></p>
-    </div>
-  `,
+  templateUrl: './register.html',
+  styleUrl: './register.css',
 })
 export class RegisterComponent {
   private readonly fb = inject(FormBuilder);

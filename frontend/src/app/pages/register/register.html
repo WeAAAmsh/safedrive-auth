@@ -1,0 +1,45 @@
+﻿<div class="auth-wrapper">
+  <div class="auth-card">
+    <h2>Create Account</h2>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <label>
+        Full Name
+        <input type="text" formControlName="fullName" />
+      </label>
+
+      <label>
+        Email
+        <input type="email" formControlName="email" />
+      </label>
+
+      <label>
+        Phone Number
+        <input type="tel" formControlName="phoneNumber" />
+      </label>
+
+      <label>
+        Password
+        <input type="password" formControlName="password" />
+      </label>
+
+      <label>
+        Confirm Password
+        <input type="password" formControlName="confirmPassword" />
+      </label>
+
+      @if (errorMsg()) {
+        <p class="error">{{ errorMsg() }}</p>
+      }
+      @if (successMsg()) {
+        <p class="success">{{ successMsg() }}</p>
+      }
+
+      <button type="submit" [disabled]="form.invalid || loading()">
+        {{ loading() ? 'Creating...' : 'Register' }}
+      </button>
+    </form>
+
+    <p class="auth-footer">Already have an account? <a routerLink="/login">Login</a></p>
+  </div>
+</div>

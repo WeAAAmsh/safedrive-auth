@@ -1,0 +1,142 @@
+﻿.portal-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 32px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.portal-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.portal-logo {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.portal-badge {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #1d4ed8;
+  background: #eff6ff;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.portal-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.portal-link {
+  text-decoration: none;
+  color: #334155;
+  font-weight: 500;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+}
+
+.portal-link:hover {
+  background: #f8fafc;
+}
+
+.portal-logout {
+  border: none;
+  background: #dc2626;
+  color: #ffffff;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.portal-logout:hover {
+  background: #b91c1c;
+}
+
+.portal-content {
+  min-height: calc(100vh - 73px);
+  background: #f4f6fb;
+  color: #0f172a;
+}
+
+.portal-container {
+  max-width: 960px;
+  margin: 36px auto;
+  padding: 0 24px;
+  display: grid;
+  gap: 20px;
+}
+
+.portal-hero {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 28px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+.portal-eyebrow {
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.portal-hero h1 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.portal-email {
+  margin: 8px 0 0;
+  color: #475569;
+}
+
+.role-pill {
+  background: #dcfce7;
+  color: #166534;
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 6px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.portal-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 22px;
+}
+
+.portal-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+}
+
+.portal-card p {
+  margin: 0;
+  color: #475569;
+  line-height: 1.5;
+}

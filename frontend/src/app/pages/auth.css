@@ -1,86 +1,139 @@
-/* auth-shared.css (أو داخل أنماط صفحات المصادقة) */
-.auth-shell {
-  min-height: calc(100vh - 64px);
-  display: grid;
-  place-items: center;
-  padding: 2rem 1rem;
-  background: #f8fafc;
+﻿.auth-wrapper {
+  min-height: calc(100vh - 180px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
 }
 
 .auth-card {
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 28px 32px;
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  padding: 1.75rem;
-  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.05);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
 }
 
-.auth-card h1 {
-  margin: 0 0 1.25rem;
-  font-size: 1.45rem;
+.auth-card h2 {
+  margin: 0 0 20px;
+  font-size: 1.5rem;
   color: #0f172a;
 }
 
-.auth-field {
+.auth-card form {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  margin-bottom: 1rem;
+  gap: 14px;
 }
 
-.auth-field label {
-  font-size: 0.88rem;
-  font-weight: 600;
+.auth-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
   color: #334155;
 }
 
-.auth-field input {
-  padding: 0.65rem 0.75rem;
+.auth-card input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
   border: 1px solid #cbd5e1;
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 0.95rem;
 }
 
-.auth-field input:focus {
+.auth-card input:focus {
   outline: none;
   border-color: #0284c7;
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
 }
 
-.auth-submit {
+.auth-card button[type='submit'] {
+  margin-top: 6px;
   width: 100%;
-  padding: 0.7rem 1rem;
+  padding: 11px 16px;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   background: #0284c7;
-  color: #fff;
+  color: #ffffff;
   font-weight: 600;
-  font-size: 0.95rem;
   cursor: pointer;
 }
 
-.auth-error {
-  margin-bottom: 0.9rem;
-  padding: 0.6rem 0.75rem;
-  border-radius: 8px;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
+.auth-card button[type='submit']:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+}
+
+.auth-card .error {
+  margin: 0;
   color: #b91c1c;
-  font-size: 0.88rem;
+  font-size: 0.875rem;
+}
+
+.auth-card .success {
+  margin: 0;
+  color: #15803d;
+  font-size: 0.875rem;
 }
 
 .auth-links {
-  margin-top: 1rem;
+  margin-top: 16px;
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  font-size: 0.88rem;
+  gap: 12px;
+  font-size: 0.9rem;
 }
 
-.auth-links a {
+.auth-links a,
+.auth-card p a {
   color: #0284c7;
   text-decoration: none;
   font-weight: 500;
+}
+
+.auth-links a:hover,
+.auth-card p a:hover {
+  text-decoration: underline;
+}
+
+.auth-footer {
+  margin: 16px 0 0;
+  font-size: 0.9rem;
+  color: #475569;
+}
+:host-context(.dark-theme) .auth-card,
+:host-context([data-theme='dark']) .auth-card {
+  background: #0f172a;
+  border-color: #1e293b;
+  color: #f1f5f9;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+
+:host-context(.dark-theme) .auth-card h2,
+:host-context([data-theme='dark']) .auth-card h2 {
+  color: #f8fafc;
+}
+
+:host-context(.dark-theme) .auth-card label,
+:host-context([data-theme='dark']) .auth-card label {
+  color: #cbd5e1;
+}
+
+:host-context(.dark-theme) .auth-card input,
+:host-context([data-theme='dark']) .auth-card input {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+:host-context(.dark-theme) .auth-footer,
+:host-context([data-theme='dark']) .auth-footer {
+  color: #94a3b8;
 }
