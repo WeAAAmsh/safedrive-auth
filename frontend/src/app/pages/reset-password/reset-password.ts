@@ -6,6 +6,7 @@ import { AuthService } from '../../Core/services/auth.service';
 
 @Component({
   selector: 'app-reset-password',
+  styleUrl: '../auth.css',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   template: `

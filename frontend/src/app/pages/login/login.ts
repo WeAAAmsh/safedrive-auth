@@ -8,7 +8,7 @@ import { AuthService } from '../../Core/services/auth.service';
   selector: 'app-login',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
-  styleUrl: './login.css',
+  styleUrl: '../auth.css',
   templateUrl: './login.html',
 })
 export class Login {
@@ -35,9 +35,15 @@ export class Login {
     this.auth.login(email, password).subscribe({
       next: () => {
         this.loading.set(false);
-        const rawReturnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/admin';
+        const role = (this.auth.user()?.role ?? '').toLowerCase();
+        const defaultRoute = role === 'admin' || role === 'safetymanager' ? '/admin' : '/driver';
+
+        const rawReturnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
         const safeReturnUrl =
-          rawReturnUrl.startsWith('/') && !rawReturnUrl.startsWith('//') ? rawReturnUrl : '/admin';
+          rawReturnUrl && rawReturnUrl.startsWith('/') && !rawReturnUrl.startsWith('//')
+            ? rawReturnUrl
+            : defaultRoute;
+
         this.router.navigateByUrl(safeReturnUrl);
       },
       error: (err) => {

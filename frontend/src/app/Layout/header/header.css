@@ -1,0 +1,139 @@
+.sd-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.sd-header__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.sd-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #0f172a;
+  text-decoration: none;
+}
+
+.sd-brand__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #0ea5e9;
+}
+
+.sd-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sd-nav a {
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+  color: #475569;
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.sd-nav a:hover,
+.sd-nav a.is-active {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.sd-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.sd-user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.sd-user-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.sd-role-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.sd-role-badge[data-role='admin'] {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.sd-role-badge[data-role='manager'] {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.sd-role-badge[data-role='driver'] {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.sd-btn-logout,
+.sd-btn-ghost,
+.sd-btn-primary {
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sd-btn-logout {
+  border: 1px solid #fecaca;
+  background: #fff5f5;
+  color: #b91c1c;
+}
+
+.sd-btn-logout:hover {
+  background: #fee2e2;
+}
+
+.sd-btn-ghost {
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+}
+
+.sd-btn-primary {
+  color: #fff;
+  border: 1px solid #0284c7;
+  background: #0284c7;
+}
