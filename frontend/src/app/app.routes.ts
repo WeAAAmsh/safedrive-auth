@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { NotFound } from './pages/not-found/not-found';
-import { authGuard } from './Core/guards/auth.guard';
+import { adminGuard, authGuard } from './Core/guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -33,10 +33,16 @@ export const routes: Routes = [
   },
   {
     path: 'admin',
-    canActivate: [authGuard],
+    canActivate: [authGuard, adminGuard],
     loadComponent: () =>
       import('./pages/admin/admin-layout/admin-layout').then((m) => m.AdminLayout),
     loadChildren: () => import('./pages/admin/admin.routes').then((m) => m.ADMIN_ROUTES),
+  },
+
+  {
+    path: 'my-home',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/my-home/my-home').then((m) => m.MyHome),
   },
   { path: '**', component: NotFound },
 ];

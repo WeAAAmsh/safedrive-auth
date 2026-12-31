@@ -14,3 +14,8 @@ export const authGuard: CanActivateFn = (_route, state) => {
     queryParams: { returnUrl: state.url },
   });
 };
+
+export const adminGuard: CanActivateFn = () => {
+  const role = inject(AuthService).user()?.role;
+  return role === 'Admin' || role === 'SafetyManager' ? true : inject(Router).createUrlTree(['/my-home']);
+};
