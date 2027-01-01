@@ -1,30 +1,19 @@
-# SafeDrive — Auth & Portal Frontend
+# SafeDrive - Driver & Fleet Safety Platform
 
-Angular standalone frontend for **SafeDrive** (driver & fleet safety portal), integrated with an ASP.NET Core (.NET 10) and PostgreSQL backend.
+Full-stack academic project with Angular standalone frontend and ASP.NET Core (.NET 10) + PostgreSQL backend.
 
 ## Key Features
-
-- Modular standalone components with separated `.html`, `.css`, and `.ts` files (`Home`, `Login`, `Register`, `MyHome`, and `Admin` layout).
-- Role-aware navigation and protected routes (`/`, `/login`, `/register`, `/my-home`, `/admin`).
-- Global **Light / Dark Mode** via `ThemeService`, persisted in `localStorage` (`safedrive_theme`) and synced with `prefers-color-scheme`, `data-theme`, `dark-theme`, and `data-bs-theme`.
-
-## Project Structure (Frontend)
-
-- `src/app/Core/services/theme.service.ts` — Centralized theme state management.
-- `src/app/Layout/header/` — Shared navigation bar and theme switcher.
-- `src/app/pages/home/` — SafeDrive landing overview and live snapshot preview.
-- `src/app/pages/login/` & `register/` — Authentication forms and flows.
-- `src/app/pages/my-home/` — Driver portal view.
-- `src/styles.css` — Global theme overrides and shared styling.
+- Modular Angular standalone components (Home, Login, Register, MyHome, Admin).
+- Role-aware navigation and protected routes (/, /login, /register, /my-home, /admin).
+- Global Light / Dark Mode via ThemeService persisted in localStorage (safedrive_theme).
+- Backend API (backend/SafeDrive-05.slnx) with SafeDrive.Api, SafeDrive.Core, SafeDrive.Infra, SignalR, Hangfire, and EF Core migrations.
 
 ## Running Locally
-
 ```bash
-cd frontend
-npm install
-ng serve
-Notes
-Snapshot metrics shown on the landing page are illustrative UI placeholders.
+cd frontend && npm install && ng serve
+cd backend && dotnet restore && dotnet run --project SafeDrive.Api
+``` 
 
-Ensure backend API URLs and CORS settings match your local .NET 10 / PostgreSQL environment.
-```
+## Notes
+- Snapshot metrics on the landing page are illustrative UI placeholders.
+- See frontend/README.md for Angular CLI scaffolding commands.
