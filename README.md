@@ -1,19 +1,14 @@
-﻿# SafeDrive - Driver & Fleet Safety Platform
+# SafeDrive - Driver & Fleet Safety Platform
 
-Full-stack academic project with Angular standalone frontend and ASP.NET Core (.NET 10) + PostgreSQL backend.
+## Technologies
+Angular, ASP.NET Core (.NET 10), Entity Framework Core, PostgreSQL, JWT, BCrypt, SMTP.
 
-## Key Features
-- Modular Angular standalone components (Home, Login, Register, MyHome, Admin).
-- Role-aware navigation and protected routes (/, /login, /register, /my-home, /admin).
-- Global Light / Dark Mode via ThemeService persisted in localStorage (safedrive_theme).
-- Backend API (backend/SafeDrive-05.slnx) with SafeDrive.Api, SafeDrive.Core, SafeDrive.Infra, SignalR, Hangfire, and EF Core migrations.
+## Run
+1. Copy `backend/SafeDrive.Api/appsettings.Example.json` to `appsettings.json` and fill in your values.
+2. `dotnet ef database update --project backend/SafeDrive.Infra --startup-project backend/SafeDrive.Api`
+3. `dotnet run --project backend/SafeDrive.Api`
+4. `cd frontend && npm install && ng serve`
+5. For local email testing: `smtp4dev --smtpport 2525`
 
-## Running Locally
-```bash
-cd frontend && npm install && ng serve
-cd backend && dotnet restore && dotnet run --project SafeDrive.Api
-``` 
-
-## Notes
-- Snapshot metrics on the landing page are illustrative UI placeholders.
-- See frontend/README.md for Angular CLI scaffolding commands.
+## Environment variables
+`ConnectionStrings__DefaultConnection`, `Jwt__Key`, `Jwt__Issuer`, `Jwt__Audience`, `Smtp__Host`, `Smtp__Port`, `Smtp__Username`, `Smtp__Password`, `Smtp__FromEmail`, `Smtp__FromName`, `Frontend__ResetPasswordUrl`, `SEED_PASSWORD` (optional, for seeded test accounts)

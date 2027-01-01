@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using SafeDrive.Core.Entities;
 using SafeDrive.Core.Enums;
 using System.Data;
@@ -50,7 +50,7 @@ public static class DbSeeder
                     Email = "admin@safedrive.com",
                     PhoneNumber = "0790000001",
                     MustChangePassword = false,
-                    PasswordHash = BCrypt.Net.BCrypt.HashPassword("Admin@123")
+                    PasswordHash = BCrypt.Net.BCrypt.HashPassword(Environment.GetEnvironmentVariable("SEED_PASSWORD") ?? Guid.NewGuid().ToString())
                 },
                 new User
                 {
@@ -59,7 +59,7 @@ public static class DbSeeder
                     Email = "manager1@safedrive.com",
                     PhoneNumber = "0790000002",
                     MustChangePassword = false,
-                    PasswordHash = BCrypt.Net.BCrypt.HashPassword("Manager@123")
+                    PasswordHash = BCrypt.Net.BCrypt.HashPassword(Environment.GetEnvironmentVariable("SEED_PASSWORD") ?? Guid.NewGuid().ToString())
                 },
                 new User
                 {
@@ -70,7 +70,7 @@ public static class DbSeeder
                     LicenceNumber = "LIC-0001",
                     JoinedAt = DateTime.UtcNow.AddYears(-1),
                     MustChangePassword = false,
-                    PasswordHash = BCrypt.Net.BCrypt.HashPassword("Driver@123")
+                    PasswordHash = BCrypt.Net.BCrypt.HashPassword(Environment.GetEnvironmentVariable("SEED_PASSWORD") ?? Guid.NewGuid().ToString())
                 }
             );
             await db.SaveChangesAsync();

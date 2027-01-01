@@ -92,7 +92,7 @@ public class AuthService(
 
         var subject = "SafeDrive - Password Reset";
         var body = $"Use the following link to reset your password (valid for 15 minutes):\n{resetLink}";
-        await emailSender.SendAsync(user.Email, subject, body);
+        try { await emailSender.SendAsync(user.Email, subject, body); } catch (Exception ex) { Console.WriteLine($"Reset email failed: {ex.Message}"); }
     }
 
     public async Task ResetPasswordAsync(ResetPasswordRequestDto dto, CancellationToken ct = default)
@@ -105,7 +105,7 @@ public class AuthService(
             .FirstOrDefaultAsync(t => t.TokenHash == tokenHash, ct);
 
         if (resetToken is null || resetToken.IsUsed || resetToken.IsExpired)
-            throw new InvalidOperationException("Reset link is invalid or expired.");
+            throw new AppExceptions.BadRequestException("Reset link is invalid or expired.");
 
         resetToken.User.PasswordHash = passwordHasher.Hash(dto.NewPassword);
         resetToken.UsedAtUtc = DateTime.UtcNow;

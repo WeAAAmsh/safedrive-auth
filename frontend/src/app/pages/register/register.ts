@@ -1,4 +1,4 @@
-﻿import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -28,7 +28,7 @@ export class RegisterComponent {
     confirmPassword: ['', [Validators.required]],
   });
 
-  onSubmit(): void {
+  onSubmit(): void { if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     this.errorMsg.set(null);
     this.successMsg.set(null);
 
@@ -43,7 +43,7 @@ export class RegisterComponent {
       next: (res) => {
         this.loading.set(false);
         this.successMsg.set(res.message || 'Account created successfully.');
-        setTimeout(() => this.router.navigate(['/login']), 900);
+        setTimeout(() => this.router.navigate(['/login'], { queryParams: { registered: 1 } }), 900);
       },
       error: (err) => {
         this.loading.set(false);

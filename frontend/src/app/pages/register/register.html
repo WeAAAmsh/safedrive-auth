@@ -1,4 +1,4 @@
-﻿<div class="auth-wrapper">
+<div class="auth-wrapper">
   <div class="auth-card">
     <h2>Create Account</h2>
 
@@ -6,26 +6,32 @@
       <label>
         Full Name
         <input type="text" formControlName="fullName" />
+@if (form.controls.fullName.touched && form.controls.fullName.invalid) { <small class="error" style="display:block;color:#d92d20">{{ form.controls.fullName.hasError('required') ? 'This field is required.' : form.controls.fullName.hasError('email') ? 'Enter a valid email.' : 'At least 8 characters.' }}</small> }
       </label>
 
       <label>
         Email
         <input type="email" formControlName="email" />
+@if (form.controls.email.touched && form.controls.email.invalid) { <small class="error" style="display:block;color:#d92d20">{{ form.controls.email.hasError('required') ? 'This field is required.' : form.controls.email.hasError('email') ? 'Enter a valid email.' : 'At least 8 characters.' }}</small> }
       </label>
 
       <label>
         Phone Number
         <input type="tel" formControlName="phoneNumber" />
+@if (form.controls.phoneNumber.touched && form.controls.phoneNumber.invalid) { <small class="error" style="display:block;color:#d92d20">{{ form.controls.phoneNumber.hasError('required') ? 'This field is required.' : form.controls.phoneNumber.hasError('email') ? 'Enter a valid email.' : 'At least 8 characters.' }}</small> }
       </label>
 
       <label>
         Password
         <input type="password" formControlName="password" />
+@if (form.controls.password.touched && form.controls.password.invalid) { <small class="error" style="display:block;color:#d92d20">{{ form.controls.password.hasError('required') ? 'This field is required.' : form.controls.password.hasError('email') ? 'Enter a valid email.' : 'At least 8 characters.' }}</small> }
       </label>
 
       <label>
         Confirm Password
         <input type="password" formControlName="confirmPassword" />
+@if (form.controls.confirmPassword.touched && form.controls.confirmPassword.invalid) { <small class="error" style="display:block;color:#d92d20">{{ form.controls.confirmPassword.hasError('required') ? 'This field is required.' : form.controls.confirmPassword.hasError('email') ? 'Enter a valid email.' : 'At least 8 characters.' }}</small> }
+@if (form.controls.confirmPassword.touched && form.controls.confirmPassword.value && form.controls.confirmPassword.value !== form.controls.password.value) { <small class="error" style="display:block;color:#d92d20">Passwords do not match.</small> }
       </label>
 
       @if (errorMsg()) {
@@ -35,7 +41,7 @@
         <p class="success">{{ successMsg() }}</p>
       }
 
-      <button type="submit" [disabled]="form.invalid || loading()">
+      <button type="submit" [disabled]="loading()">
         {{ loading() ? 'Creating...' : 'Register' }}
       </button>
     </form>

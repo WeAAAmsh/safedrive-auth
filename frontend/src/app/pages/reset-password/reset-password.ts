@@ -14,19 +14,19 @@ import { AuthService } from '../../Core/services/auth.service';
       <h2>Reset Password</h2>
 
       <form [formGroup]="form" (ngSubmit)="onSubmit()">
-        <label>
-          Reset Token
-          <input type="text" formControlName="token" />
-        </label>
+        
 
         <label>
           New Password
           <input type="password" formControlName="newPassword" />
+@if (form.controls.newPassword.touched && form.controls.newPassword.invalid) { <small class="error" style="display:block;color:#d92d20">{{ form.controls.newPassword.hasError('required') ? 'This field is required.' : form.controls.newPassword.hasError('email') ? 'Enter a valid email.' : 'At least 8 characters.' }}</small> }
         </label>
 
         <label>
           Confirm New Password
           <input type="password" formControlName="confirmNewPassword" />
+@if (form.controls.confirmNewPassword.touched && form.controls.confirmNewPassword.invalid) { <small class="error" style="display:block;color:#d92d20">{{ form.controls.confirmNewPassword.hasError('required') ? 'This field is required.' : form.controls.confirmNewPassword.hasError('email') ? 'Enter a valid email.' : 'At least 8 characters.' }}</small> }
+@if (form.controls.confirmNewPassword.touched && form.controls.confirmNewPassword.value && form.controls.confirmNewPassword.value !== form.controls.newPassword.value) { <small class="error" style="display:block;color:#d92d20">Passwords do not match.</small> }
         </label>
 
         @if (errorMsg()) {
@@ -36,7 +36,7 @@ import { AuthService } from '../../Core/services/auth.service';
           <p class="success">{{ successMsg() }}</p>
         }
 
-        <button type="submit" [disabled]="form.invalid || loading()">
+        <button type="submit" [disabled]="loading()">
           {{ loading() ? 'Updating...' : 'Reset Password' }}
         </button>
       </form>
@@ -65,10 +65,12 @@ export class ResetPasswordComponent implements OnInit {
     const tokenFromUrl = this.route.snapshot.queryParamMap.get('token');
     if (tokenFromUrl) {
       this.form.patchValue({ token: tokenFromUrl });
+    } else {
+      this.errorMsg.set('Reset link is invalid or expired.');
     }
   }
 
-  onSubmit(): void {
+  onSubmit(): void { if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     this.errorMsg.set(null);
     this.successMsg.set(null);
 
@@ -83,11 +85,11 @@ export class ResetPasswordComponent implements OnInit {
       next: (res) => {
         this.loading.set(false);
         this.successMsg.set(res.message || 'Password has been reset successfully.');
-        setTimeout(() => this.router.navigate(['/login']), 900);
+        setTimeout(() => this.router.navigate(['/login'], { queryParams: { reset: 1 } }), 900);
       },
       error: (err) => {
         this.loading.set(false);
-        this.errorMsg.set(err?.error?.message ?? 'Reset link is invalid or expired.');
+        this.errorMsg.set(err?.error?.detail ?? 'Reset link is invalid or expired.');
       },
     });
   }

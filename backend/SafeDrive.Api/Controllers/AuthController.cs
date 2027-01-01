@@ -17,4 +17,24 @@ public class AuthController(IAuthService authService) : ControllerBase
         var result = await authService.RegisterAsync(dto, ct);
         return StatusCode(StatusCodes.Status201Created, result);
     }
+
+    [HttpPost("forgot-password")]
+    public async Task<IActionResult> ForgotPassword(
+        [FromBody] ForgotPasswordRequestDto dto,
+        CancellationToken ct
+    )
+    {
+        await authService.RequestPasswordResetAsync(dto, ct);
+        return Ok(new { message = "If an account exists for this email, a reset link has been sent." });
+    }
+
+    [HttpPost("reset-password")]
+    public async Task<IActionResult> ResetPassword(
+        [FromBody] ResetPasswordRequestDto dto,
+        CancellationToken ct
+    )
+    {
+        await authService.ResetPasswordAsync(dto, ct);
+        return Ok(new { message = "Password has been reset successfully." });
+    }
 }

@@ -17,6 +17,7 @@ import { AuthService } from '../../Core/services/auth.service';
         <label>
           Email
           <input type="email" formControlName="email" />
+@if (form.controls.email.touched && form.controls.email.invalid) { <small class="error" style="display:block;color:#d92d20">{{ form.controls.email.hasError('required') ? 'This field is required.' : form.controls.email.hasError('email') ? 'Enter a valid email.' : 'At least 8 characters.' }}</small> }
         </label>
 
         @if (errorMsg()) {
@@ -26,7 +27,7 @@ import { AuthService } from '../../Core/services/auth.service';
           <p class="success">{{ message() }}</p>
         }
 
-        <button type="submit" [disabled]="form.invalid || loading()">
+        <button type="submit" [disabled]="loading()">
           {{ loading() ? 'Sending...' : 'Send Reset Link' }}
         </button>
       </form>
@@ -47,7 +48,7 @@ export class ForgotPasswordComponent {
     email: ['', [Validators.required, Validators.email]],
   });
 
-  onSubmit(): void {
+  onSubmit(): void { if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     this.errorMsg.set(null);
     this.message.set(null);
     this.loading.set(true);

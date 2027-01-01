@@ -1,4 +1,4 @@
-﻿import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -18,14 +18,14 @@ export class Login {
   private readonly route = inject(ActivatedRoute);
 
   readonly loading = signal(false);
-  readonly errorMsg = signal<string | null>(null);
+  readonly errorMsg = signal<string | null>(null); readonly done = this.route.snapshot.queryParamMap.has('registered') ? 'Account created. Please log in.' : this.route.snapshot.queryParamMap.has('reset') ? 'Password updated. Please log in.' : '';
 
   readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required]],
   });
 
-  onSubmit(): void {
+  onSubmit(): void { if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     if (this.form.invalid) return;
 
     this.errorMsg.set(null);
