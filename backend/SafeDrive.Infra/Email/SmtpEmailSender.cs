@@ -1,4 +1,4 @@
-﻿using MailKit;
+using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Options;
@@ -21,8 +21,8 @@ public class SmtpEmailSender(IOptions<SmtpSettings> options) : IEmailSender
         message.Body = new TextPart("plain") { Text = body };
 
         using var client = new SmtpClient();
-        client.Timeout = 10000; // 10 seconds
-        await client.ConnectAsync(settings.Host, settings.Port, SecureSocketOptions.Auto);
+        client.Timeout = 10000; client.CheckCertificateRevocation = false; // 10 seconds
+        await client.ConnectAsync(settings.Host, settings.Port, settings.Host == "localhost" ? SecureSocketOptions.None : SecureSocketOptions.Auto);
 
         if (!string.IsNullOrWhiteSpace(settings.Username))
             await client.AuthenticateAsync(settings.Username, settings.Password);
