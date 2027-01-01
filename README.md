@@ -1,4 +1,4 @@
-# SafeDrive - Driver & Fleet Safety Platform
+﻿# SafeDrive - Driver & Fleet Safety Platform
 
 Full-stack academic project with Angular standalone frontend and ASP.NET Core (.NET 10) + PostgreSQL backend.
 
