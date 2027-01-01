@@ -1,55 +1,22 @@
-<header class="sd-header">
-  <div class="sd-header__inner">
-    <a class="sd-brand" routerLink="/">
-      <span class="sd-brand__dot"></span>
-      <span>SafeDrive</span>
-    </a>
+<nav class="navbar navbar-expand-lg navbar-dark pb_navbar pb_scrolled-light" [class.sd-solid]="solid()" id="pb-navbar">
+  <div class="container">
+    <a class="navbar-brand" routerLink="/">SafeDrive</a>
+    <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#probootstrap-navbar" aria-controls="probootstrap-navbar" aria-expanded="false" aria-label="Toggle navigation">
+      <span><i class="ion-navicon"></i></span>
+    </button>
+    <div class="collapse navbar-collapse" id="probootstrap-navbar">
+      <ul class="navbar-nav ms-auto">
+        @for (l of links; track l.id) {
+          <li class="nav-item">
 
-    <nav class="sd-nav">
-      <a
-        routerLink="/"
-        routerLinkActive="is-active"
-        [routerLinkActiveOptions]="{ exact: true }"
-      >
-        Home
-      </a>
-
-      @if (isStaff()) {
-      <a routerLink="/admin" routerLinkActive="is-active">Dashboard</a>
-      } @if (isDriver()) {
-      <a routerLink="/my-home" routerLinkActive="is-active">My Portal</a>
-      }
-    </nav>
-
-    <div class="sd-actions">
-      @if (auth.isAuthenticated()) {
-      <div class="sd-user-pill">
-        <span class="sd-user-name">
-          {{ auth.user()?.fullName || auth.user()?.email }}
-        </span>
-        <span class="sd-role-badge" [attr.data-role]="roleKey()">
-          {{ roleLabel() }}
-        </span>
-      </div>
-      <button
-        type="button"
-        class="btn btn-sm btn-outline-danger"
-        (click)="auth.logout()"
-      >
-        Logout
-      </button>
-      } @else {
-      <a routerLink="/login" class="btn btn-sm btn-outline-primary">Login</a>
-      <a routerLink="/register" class="btn btn-sm btn-primary">Register</a>
-      }
-
-      <button
-        type="button"
-        class="btn btn-sm btn-outline-secondary"
-        (click)="themeService.toggle()"
-      >
-        {{ themeService.theme() === 'dark' ? 'Light Mode' : 'Dark Mode' }}
-      </button>
+            <a class="nav-link sd-link" [class.sd-active]="active() === l.id" [attr.href]="'#' + l.id">{{ l.label }}</a>
+          </li>
+        }
+        <li class="nav-item"><a class="nav-link sd-link" routerLink="/admin">Dashboard</a></li>
+        <li class="nav-item cta-btn ms-xl-2 ms-lg-2 ms-md-0 ms-sm-0 ms-0">
+          <a class="nav-link sd-link" routerLink="/login"><span class="pb_rounded-4 px-4 sd-cta">Sign In</span></a>
+        </li>
+      </ul>
     </div>
   </div>
-</header>
+</nav>

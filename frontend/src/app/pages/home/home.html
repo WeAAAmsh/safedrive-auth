@@ -1,73 +1,135 @@
-﻿<section class="sd-hero">
-  <div class="sd-hero-inner">
-    <div class="sd-copy">
-      <div class="sd-top-row">
-        <span class="sd-pill">SafeDrive • Driver &amp; Fleet Safety</span>
+<section class="hero" id="section-home">
+  <div class="hero-frame">
+    <img src="images/car.webp" class="hero-img" alt="SafeDrive car on a night road">
+    <div class="hero-overlay"></div>
+
+    <div class="hero-content">
+
+      <div class="hero-float">
+        <h1 class="hero-title">Drive<br>Safer.</h1>
+        <p class="hero-sub">Smart driving today. Safer tomorrows. Lower costs.</p>
       </div>
 
-      <h1>Safer roads. Smarter trips.</h1>
-      <p>
-        Real-time driver monitoring, trip alerts, and fleet readiness in one
-        place.
-      </p>
-      <div class="sd-actions">
-        <a routerLink="/login" class="sd-btn sd-primary">Sign In</a>
-        <a routerLink="/register" class="sd-btn sd-ghost">Join as Driver</a>
+      <div class="hero-actions">
+        <a routerLink="/login" class="hero-link hero-btn">SIGN IN</a>
+        <span class="hero-divider"></span>
+        <a href="#section-about" class="hero-link">SCROLL TO EXPLORE</a>
+        <span class="hero-progress"><span></span></span>
       </div>
     </div>
 
-    <div class="sd-preview">
-      <div class="sd-preview-head">
-        <span class="sd-dot"></span>
-        <span>Live Fleet Snapshot</span>
-        <span class="sd-status">Active</span>
+    <div class="hero-map">
+      <small>LIVE</small>
+      <strong>TRIP TRACKING</strong>
+
+      <svg viewBox="0 0 220 80" class="hero-map-svg">
+        <path d="M10 65 C50 70, 60 20, 100 35 S160 70, 205 15" class="route" />
+        <circle cx="10" cy="65" r="4" class="dot" />
+        <circle cx="205" cy="15" r="4" class="dot dot-live" />
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="sd-section" id="section-about">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-5 mb-4 mb-lg-0">
+        <span class="sd-eyebrow">About us</span>
+        <h2 class="sd-heading">Who we are</h2>
       </div>
-      <div class="sd-metrics">
-        <div class="sd-metric">
-          <strong>98.4%</strong>
-          <span>Safety Score</span>
-        </div>
-        <div class="sd-metric">
-          <strong>24/7</strong>
-          <span>Trip Watch</span>
-        </div>
-        <div class="sd-metric">
-          <strong>0</strong>
-          <span>Critical Alerts</span>
-        </div>
-      </div>
-      <div class="sd-alerts">
-        <div class="sd-alert-row">
-          <span>Speed &amp; Braking Check</span>
-          <span class="sd-ok">Normal</span>
-        </div>
-        <div class="sd-alert-row">
-          <span>Rest &amp; Shift Status</span>
-          <span class="sd-ok">On Track</span>
+      <div class="col-lg-7">
+        <p class="sd-text">
+          SafeDrive was built by trainees at Dalil Information Technology JO.
+          It is a fleet driver-safety platform that records risky driving events,
+          scores every trip, and helps safety managers coach drivers.
+        </p>
+        <p class="sd-text">
+          We don't want small habits to turn into accidents that cost money and lives,
+          and we don't want vehicles to wear out and need constant maintenance because of them.
+        </p>
+        <div class="row mt-4 text-center">
+          <div class="col-4">
+            <div class="sd-stat">3</div>
+            <div class="sd-stat-label">User roles</div>
+          </div>
+          <div class="col-4">
+            <div class="sd-stat">5</div>
+            <div class="sd-stat-label">Event types</div>
+          </div>
+          <div class="col-4">
+            <div class="sd-stat">24/7</div>
+            <div class="sd-stat-label">Monitoring</div>
+          </div>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="sd-pillars">
-  <div class="sd-pillars-grid">
-    <article class="sd-pillar">
-      <div class="sd-icon">01</div>
-      <h3>Driver Monitoring</h3>
-      <p>Track driving behavior, harsh events, and trip consistency.</p>
-    </article>
+<section class="sd-section sd-section-alt" id="section-goal">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="sd-eyebrow">Our goal</span>
+      <h2 class="sd-heading">Safer roads, lower costs</h2>
+    </div>
+    <div class="row">
+      <div class="col-md-4 mb-4">
+        <div class="sd-card h-100">
+          <div class="sd-card-num">01</div>
+          <h4>Reduce accidents</h4>
+          <p>Catch speeding, harsh braking and phone use early, before they become incidents.</p>
+        </div>
+      </div>
+      <div class="col-md-4 mb-4">
+        <div class="sd-card h-100">
+          <div class="sd-card-num">02</div>
+          <h4>Reduce maintenance</h4>
+          <p>Smoother driving means less wear on brakes, tires and engines, so fewer repairs.</p>
+        </div>
+      </div>
+      <div class="col-md-4 mb-4">
+        <div class="sd-card h-100">
+          <div class="sd-card-num">03</div>
+          <h4>Cut fleet costs</h4>
+          <p>Safer driving means fewer repairs, lower insurance and less fuel wasted.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-    <article class="sd-pillar">
-      <div class="sd-icon">02</div>
-      <h3>Instant Alerts</h3>
-      <p>Spot risk early so supervisors can respond before incidents happen.</p>
-    </article>
-
-    <article class="sd-pillar">
-      <div class="sd-icon">03</div>
-      <h3>Fleet Readiness</h3>
-      <p>Keep vehicles, shifts, and driver profiles organized in one portal.</p>
-    </article>
+<section class="sd-section" id="section-ratings">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="sd-eyebrow">Ratings</span>
+      <h2 class="sd-heading">How SafeDrive ranks</h2>
+    </div>
+    <div class="row">
+      <div class="col-md-4 mb-4">
+        <div class="sd-card h-100 text-center">
+          <div class="sd-rating-value">4.8</div>
+          <div class="sd-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <h4>Overall rating</h4>
+          <p class="mb-0">Average score out of 5.</p>
+        </div>
+      </div>
+      <div class="col-md-4 mb-4">
+        <div class="sd-card h-100 text-center">
+          <div class="sd-rating-value">#1</div>
+          <div class="sd-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <h4>In Jordan</h4>
+          <p class="mb-0">Rank among fleet driver-safety apps in Jordan.</p>
+        </div>
+      </div>
+      <div class="col-md-4 mb-4">
+        <div class="sd-card h-100 text-center">
+          <div class="sd-rating-value">#10</div>
+          <div class="sd-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <h4>In the world</h4>
+          <p class="mb-0">Rank among fleet driver-safety apps worldwide.</p>
+        </div>
+      </div>
+    </div>
   </div>
 </section>

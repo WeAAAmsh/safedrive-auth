@@ -1,46 +1,38 @@
-import { Component, computed, inject } from "@angular/core";
-import { RouterLink, RouterLinkActive } from "@angular/router";
-import { AuthService } from "../../Core/services/auth.service";
-import { ThemeService } from "../../Core/services/theme.service";
+import { Component, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
 @Component({
-  selector: "app-header",
-  standalone: true,
-  imports: [RouterLink, RouterLinkActive],
-  templateUrl: "./header.html",
-  styleUrl: "./header.css",
+  imports: [RouterLink],
+  selector: 'app-header',
+  styleUrl: './header.css',
+  templateUrl: './header.html',
 })
 export class Header {
-  readonly auth = inject(AuthService);
-  readonly themeService = inject(ThemeService);
-  readonly roleKey = computed(() => {
-    const r = (this.auth.user()?.role ?? "").toLowerCase();
-    if (r === "admin") return "admin";
-    if (r === "safetymanager" || r === "manager") return "manager";
-    if (r === "driver") return "driver";
-    return "user";
-  });
 
-  readonly isStaff = computed(() => {
-    const key = this.roleKey();
-    return key === "admin" || key === "manager";
-  });
+  links = [
+    { id: 'section-home', label: 'Home' },
+    { id: 'section-about', label: 'About' },
+    { id: 'section-goal', label: 'Goal' },
+    { id: 'section-ratings', label: 'Ratings' },
+  ];
 
-  readonly isDriver = computed(() => this.roleKey() === "driver");
+  active = signal('section-home');
 
-  readonly roleLabel = computed(() => {
-    switch (this.roleKey()) {
-      case "admin":
-        return "Admin";
-      case "manager":
-        return "Safety Manager";
-      case "driver":
-        return "Driver";
-      default:
-        return "Member";
+  solid = signal(false);
+
+  constructor() {
+
+    document.addEventListener('scroll', () => this.onScroll(), true);
+  }
+
+  onScroll() {
+    let current = this.links[0].id;
+    for (const l of this.links) {
+      const el = document.getElementById(l.id);
+
+      if (el && el.getBoundingClientRect().top <= 150) current = l.id;
     }
-  });
-
-  logout(): void {
-    this.auth.logout(true);
+    this.active.set(current);
+    this.solid.set((document.body.scrollTop || document.documentElement.scrollTop) > 40);
   }
 }

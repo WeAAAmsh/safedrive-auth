@@ -1,139 +1,18 @@
-﻿.auth-wrapper {
-  min-height: calc(100vh - 180px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 32px 16px;
-}
-
-.auth-card {
-  width: 100%;
-  max-width: 440px;
-  margin: 0 auto;
-  padding: 28px 32px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
-}
-
-.auth-card h2 {
-  margin: 0 0 20px;
-  font-size: 1.5rem;
-  color: #0f172a;
-}
-
-.auth-card form {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.auth-card label {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: #334155;
-}
-
-.auth-card input {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 10px 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  font-size: 0.95rem;
-}
-
-.auth-card input:focus {
-  outline: none;
-  border-color: #0284c7;
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
-}
-
-.auth-card button[type='submit'] {
-  margin-top: 6px;
-  width: 100%;
-  padding: 11px 16px;
-  border: none;
-  border-radius: 10px;
-  background: #0284c7;
-  color: #ffffff;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.auth-card button[type='submit']:disabled {
-  background: #94a3b8;
-  cursor: not-allowed;
-}
-
-.auth-card .error {
-  margin: 0;
-  color: #b91c1c;
-  font-size: 0.875rem;
-}
-
-.auth-card .success {
-  margin: 0;
-  color: #15803d;
-  font-size: 0.875rem;
-}
-
-.auth-links {
-  margin-top: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 0.9rem;
-}
-
-.auth-links a,
-.auth-card p a {
-  color: #0284c7;
-  text-decoration: none;
-  font-weight: 500;
-}
-
-.auth-links a:hover,
-.auth-card p a:hover {
-  text-decoration: underline;
-}
-
-.auth-footer {
-  margin: 16px 0 0;
-  font-size: 0.9rem;
-  color: #475569;
-}
-:host-context(.dark-theme) .auth-card,
-:host-context([data-theme='dark']) .auth-card {
-  background: #0f172a;
-  border-color: #1e293b;
-  color: #f1f5f9;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
-}
-
-:host-context(.dark-theme) .auth-card h2,
-:host-context([data-theme='dark']) .auth-card h2 {
-  color: #f8fafc;
-}
-
-:host-context(.dark-theme) .auth-card label,
-:host-context([data-theme='dark']) .auth-card label {
-  color: #cbd5e1;
-}
-
-:host-context(.dark-theme) .auth-card input,
-:host-context([data-theme='dark']) .auth-card input {
-  background: #1e293b;
-  border-color: #334155;
-  color: #f8fafc;
-}
-
-:host-context(.dark-theme) .auth-footer,
-:host-context([data-theme='dark']) .auth-footer {
-  color: #94a3b8;
-}
+:host { display:block; }
+.auth-wrapper { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:96px 16px 48px; box-sizing:border-box; background:linear-gradient(#08102a,#0d4f6e); }
+.auth-card { width:100%; max-width:440px; margin:0 auto; box-sizing:border-box; padding:32px 28px; background:#08102a; color:#fff; border:1px solid rgba(24,168,216,.5); border-radius:16px; box-shadow:0 0 24px rgba(24,168,216,.25); }
+:host > .auth-card { margin-top:96px; margin-bottom:48px; }
+.auth-card::before { content:"SafeDrive"; display:block; text-align:center; font:40px 'Frank Ruhl Libre',serif; color:#18a8d8; margin-bottom:8px; }
+.auth-card h2 { text-align:center; margin:0 0 20px; color:#fff; }
+.auth-card form { display:flex; flex-direction:column; gap:14px; }
+.auth-card label { display:flex; flex-direction:column; gap:6px; color:#e6edf7; }
+.auth-card input { width:100%; box-sizing:border-box; padding:11px 12px; background:transparent; color:#fff; font-size:1rem; border:1px solid rgba(24,168,216,.5); border-radius:8px; }
+.auth-card input:focus { outline:none; border-color:#18a8d8; box-shadow:0 0 10px rgba(24,168,216,.5); }
+.auth-card button { width:100%; padding:12px; color:#fff; font-weight:600; cursor:pointer; background:rgba(24,168,216,.15); border:1px solid #18a8d8; border-radius:8px; }
+.auth-card button:hover:not(:disabled) { background:#18a8d8; }
+.auth-card button:disabled { opacity:.5; }
+.auth-card .error { color:#ff8a80; margin:0; }
+.auth-card .success { color:#6ee7a8; margin:0; }
+.auth-links { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-top:16px; }
+.auth-card a { color:#18a8d8; }
+.auth-footer { color:#9aa8b8; }
