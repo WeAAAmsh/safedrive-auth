@@ -81,3 +81,7 @@ html.dark-theme .table td {
   color: #e2e8f0 !important;
   border-color: #1e293b !important;
 }
+
+html.dark-theme .auth-card h2,
+html.dark-theme .auth-card label,
+html.dark-theme .auth-card p:not(.error):not(.success) { color: #e6edf7 !important; }
